@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Metric Legends: Battle for Knowledge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-color: #030712; --panel-bg: rgba(9, 18, 38, 0.96);
+            --primary: #00E5FF; --secondary: #8B3DFF;
+            --success: #00E676; --danger: #FF1744; --warning: #FFD21F; --gold: #FFD21F;
+            --text-main: #FFFFFF; --text-muted: #B8C7E0;
+            --font-main: system-ui, -apple-system, sans-serif;
+            --shadow-primary: 0 0 20px rgba(0, 229, 255, 0.3); --shadow-gold: 0 0 25px rgba(255, 210, 31, 0.4);
+            --sci-color: #b026ff; --sci-shadow: 0 0 25px rgba(176, 38, 255, 0.5);
+        }
+        body.light-mode {
+            --bg-color: #F0F4F8; --panel-bg: rgba(255, 255, 255, 0.98);
+            --primary: #007ACC; --secondary: #6B21A8; --success: #16A34A; --danger: #DC2626; --warning: #CA8A04; --gold: #D97706; --sci-color: #7c3aed;
+            --text-main: #1E293B; --text-muted: #64748B;
+            --shadow-primary: 0 4px 15px rgba(0, 122, 204, 0.2); --shadow-gold: 0 4px 15px rgba(217, 119, 6, 0.2); --sci-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { font-family: var(--font-main); font-size: 1.6rem; background: radial-gradient(circle at center, #071225 0%, #030712 100%); color: var(--text-main); overflow: hidden; display: flex; flex-direction: column; height: 100vh; height: 100dvh; transition: all 0.3s ease; }
+        body.bg-theme-galaxy { background: radial-gradient(circle at center, #1b0c3f 0%, #030712 100%); }
+        body.bg-theme-emerald { background: radial-gradient(circle at center, #062b1b 0%, #020f08 100%); }
+        body.bg-theme-crimson { background: radial-gradient(circle at center, #350812 0%, #0f0205 100%); }
+        body.bg-theme-sci { background: radial-gradient(circle at center, #2e0854 0%, #05010a 100%); }
+        
+        .hidden { display: none !important; }
+        .text-center { text-align: center; } .text-primary { color: var(--primary); text-shadow: 0 0 8px var(--primary); }
+        .text-gold { color: var(--gold); text-shadow: 0 0 8px var(--gold); } .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); } .text-sci { color: var(--sci-color); text-shadow: 0 0 8px var(--sci-color); }
+        .mb-1 { margin-bottom: 0.75rem; } .mb-2 { margin-bottom: 1.25rem; } .mb-3 { margin-bottom: 1.75rem; } .mb-4 { margin-bottom: 2.25rem; } .mt-2 { margin-top: 1.25rem; }
+
+        #app-container { flex: 1; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; overflow-y: auto; padding: 24px; padding-bottom: 95px; }
+        .screen-no-nav { padding-bottom: 24px; }
+
+        .moba-panel, .moba-card { background: var(--panel-bg); border: 2px solid rgba(0, 229, 255, 0.3); border-radius: 18px; padding: 22px; margin-bottom: 16px; box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0,0,0,0.5); backdrop-filter: blur(8px); }
+        .moba-card { background: linear-gradient(135deg, rgba(14,28,58,0.95) 0%, rgba(5,11,25,0.95) 100%); border-color: rgba(255,255,255,0.18); transition: transform 0.2s; cursor: pointer; }
+        .moba-card:active { transform: scale(0.98); }
+
+        .moba-btn { background: linear-gradient(90deg, #1677FF, #00E5FF); color: white; border: none; padding: 18px 24px; border-radius: 14px; font-size: 1.55rem; font-weight: bold; text-transform: uppercase; box-shadow: 0 6px 20px rgba(0, 229, 255, 0.35); cursor: pointer; width: 100%; text-align: center; transition: all 0.2s; min-height: 62px; }
+        .moba-btn:active { transform: translateY(2px); }
+        .moba-btn.btn-gold { background: linear-gradient(90deg, #D97706, #FFD21F); box-shadow: var(--shadow-gold); color: #000; }
+        .moba-btn.btn-sci { background: linear-gradient(90deg, #6B21A8, #b026ff); box-shadow: var(--sci-shadow); color: #fff; }
+        .moba-btn.btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); box-shadow: none; }
+        .moba-btn.btn-outline-sci { background: transparent; border: 2px solid var(--sci-color); color: var(--sci-color); box-shadow: none; }
+        .moba-btn.disabled { opacity: 0.5; pointer-events: none; }
+        
+        .moba-input, .moba-select { width: 100%; background: rgba(0,0,0,0.3); border: 2px solid var(--primary); color: var(--text-main); padding: 16px; border-radius: 14px; font-size: 1.5rem; margin-bottom: 16px; outline: none; }
+        .moba-input:focus { box-shadow: var(--shadow-primary); }
+
+        .bar-container { background: rgba(0,0,0,0.5); height: 26px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.2); overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #00E5FF, #1677FF); width: 0%; transition: width 0.5s ease-out; }
+        .bar-fill.exp-fill { background: linear-gradient(90deg, #FFD21F, #D97706); }
+        .bar-fill.hp-fill { background: linear-gradient(90deg, #FF1744, #FF5252); }
+        .bar-fill.sci-fill { background: linear-gradient(90deg, #b026ff, #6B21A8); }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 85px; background: var(--panel-bg); border-top: 2px solid var(--primary); display: flex; justify-content: space-around; align-items: center; z-index: 100; backdrop-filter: blur(12px); }
+        .nav-item { color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 1.2rem; font-weight: bold; cursor: pointer; padding: 6px; flex: 1; }
+        .nav-item.active { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+        .nav-icon { font-size: 2.4rem; margin-bottom: 4px; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 150000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(6px); }
+        .modal-content { width: 92%; max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; }
+        
+        #transition-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 500; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.4s ease-out; opacity: 0; pointer-events: none; }
+        #transition-overlay.active { opacity: 1; pointer-events: auto; }
+        .transition-text { font-size: 3rem; font-weight: 900; color: var(--primary); letter-spacing: 2px; text-transform: uppercase; text-shadow: var(--shadow-primary); text-align: center; line-height: 1.2; }
+
+        .kingdom-map { position: relative; padding: 18px 12px; margin-top: 10px; background: var(--panel-bg); border-radius: 18px; border: 2px solid rgba(0, 229, 255, 0.2); box-shadow: inset 0 0 25px rgba(0,0,0,0.3); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .kingdom-map.sci-map { border-color: var(--sci-color); box-shadow: inset 0 0 25px rgba(176,38,255,0.2); }
+        
+        .map-node { width: 100%; max-width: 480px; border-radius: 16px; padding: 0; position: relative; overflow: hidden; display: flex; flex-direction: column; text-align: left; cursor: pointer; border: 2px solid rgba(255,255,255,0.18); transition: transform 0.2s, box-shadow 0.2s; background: linear-gradient(135deg, rgba(20,40,70,0.95) 0%, rgba(5,15,30,0.95) 100%); }
+        .map-node:active { transform: scale(0.98); }
+        .map-node.locked { filter: grayscale(100%); opacity: 0.7; pointer-events: none; }
+        .node-inner { padding: 16px 18px; }
+        
+        .node-castle { background: linear-gradient(135deg, #3a0000 0%, #1a0000 100%); border-color: #FF1744; box-shadow: 0 0 25px rgba(255,23,68,0.4); text-align: center; align-items: center; }
+        .node-sci-castle { background: linear-gradient(135deg, #2e0854 0%, #0f021c 100%); border-color: var(--sci-color); box-shadow: var(--sci-shadow); text-align: center; align-items: center; }
+        .node-length { border-color: #00E676; box-shadow: 0 0 15px rgba(0,230,118,0.2); }
+        .node-mass { border-color: #FFD21F; box-shadow: 0 0 15px rgba(255,210,31,0.2); }
+        .node-volume { border-color: #00E5FF; box-shadow: 0 0 15px rgba(0,229,255,0.2); }
+        .node-time { border-color: #1677FF; box-shadow: 0 0 15px rgba(22,119,255,0.2); }
+        .node-power { border-color: #00E5FF; box-shadow: 0 0 15px rgba(0,229,255,0.3); }
+        .node-precision { border-color: #8B3DFF; box-shadow: 0 0 15px rgba(139,61,255,0.3); }
+        
+        .map-path-connector { width: 4px; height: 20px; background: rgba(0,229,255,0.4); margin: 0 auto; }
+        .sci-connector { background: rgba(176,38,255,0.5); }
+        
+        .lane-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 8px; }
+        .lane-title { font-size: 1.5rem; font-weight: 900; }
+        .lane-hero { font-size: 1.35rem; font-weight: bold; color: var(--text-main); }
+        .lane-topic { display: inline-block; font-size: 1.2rem; font-weight: bold; padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,0.1); margin-bottom: 10px; }
+        .lane-footer { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; font-weight: bold; }
+        .lane-action { background: rgba(0,0,0,0.3); padding: 12px; text-align: center; font-weight: 900; font-size: 1.4rem; letter-spacing: 1px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .node-length .lane-action { background: rgba(0,230,118,0.2); color: #00E676; }
+        .node-mass .lane-action { background: rgba(255,210,31,0.2); color: #FFD21F; }
+        .node-volume .lane-action { background: rgba(0,229,255,0.2); color: #00E5FF; }
+        .node-time .lane-action { background: rgba(22,119,255,0.2); color: #1677FF; }
+        .node-castle .lane-action { background: rgba(255,23,68,0.2); color: #FF1744; }
+        .node-power .lane-action { background: rgba(0,229,255,0.2); color: #00E5FF; }
+        .node-precision .lane-action { background: rgba(139,61,255,0.2); color: #8B3DFF; }
+        .node-sci-castle .lane-action { background: rgba(176,38,255,0.2); color: var(--sci-color); }
+
+        .game-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 16px; }
+        .question-box { background: rgba(0,0,0,0.2); padding: 30px 24px; border-radius: 18px; border: 2px solid var(--primary); text-align: center; font-size: 2.2rem; font-weight: 600; margin-bottom: 20px; line-height: 1.45; box-shadow: var(--shadow-primary); min-height: 160px; display: flex; align-items: center; justify-content: center; }
+        .sci-question-box { border-color: var(--sci-color); box-shadow: var(--sci-shadow); }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        .opt-btn { background: var(--panel-bg); border: 2px solid rgba(255,255,255,0.22); color: var(--text-main); padding: 18px 22px; border-radius: 16px; font-size: 1.65rem; font-weight: bold; cursor: pointer; text-align: left; min-height: 80px; transition: all 0.2s; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+        .opt-btn.correct { background: var(--success); border-color: #fff; color: #000; font-weight: 900; text-align: center; }
+        .opt-btn.wrong { background: var(--danger); border-color: #fff; color: #fff; text-align: center; }
+        .opt-btn.disabled { pointer-events: none; opacity: 0.7; }
+
+        .game-controls { display: flex; justify-content: space-between; margin-top: 20px; gap: 14px; }
+        .control-btn { background: rgba(0,0,0,0.3); border: 2px solid var(--primary); color: var(--text-main); padding: 18px 24px; border-radius: 14px; cursor: pointer; flex: 1; text-align: center; font-weight: bold; font-size: 1.5rem; }
+        .control-btn-danger { border-color: var(--danger); color: var(--danger); }
+
+        .feedback-box { background: var(--panel-bg); border: 3px solid; border-radius: 20px; padding: 30px; text-align: center; }
+        .feed-correct { border-color: var(--success); box-shadow: 0 0 40px rgba(0, 230, 118, 0.5); }
+        .feed-wrong { border-color: var(--danger); box-shadow: 0 0 40px rgba(255, 23, 68, 0.5); }
+        .feed-title { font-size: 2.8rem; font-weight: 900; margin-bottom: 12px; text-transform: uppercase; }
+
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: rgba(255,210,31,0.2); border: 1.5px solid var(--gold); border-radius: 20px; font-size: 1.3rem; font-weight: bold; margin: 4px; color: var(--gold); }
+        .badge.locked { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.35); }
+        
+        .loop-step { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed rgba(255,255,255,0.15); }
+        .loop-step:last-child { border-bottom: none; }
+        .step-icon { font-size: 1.3rem; font-weight: bold; flex: 1; }
+        .step-content { flex: 2; text-align: right; font-size: 1.3rem; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+        .tr-btn { padding: 8px 16px; font-size: 1.2rem; min-height: 0; width: auto; box-shadow: none; border-radius: 8px; }
+
+        .dec-anim-container { font-size: 4rem; font-weight: bold; letter-spacing: 4px; text-align: center; margin: 20px 0; font-family: monospace; background: rgba(0,0,0,0.4); padding: 20px; border-radius: 16px; border: 1px solid var(--sci-color); }
+        .dec-point { display: inline-block; color: var(--sci-color); font-weight: 900; text-shadow: 0 0 10px var(--sci-color); transition: transform 1s ease-in-out; }
+    </style>
+</head>
+<body class="bg-theme-galaxy">
+
+    <div id="app-container">
+        
+        <!-- HEADER CONTROLS (RETREAT & SYSTEM SETTINGS) -->
+        <div id="top-controls" style="position: fixed; top: 16px; right: 16px; z-index: 100000; display: flex; gap: 10px;">
+            <div id="exit-trigger" onclick="app.ui.exitApp()" title="Retreat to Lobby" style="font-size: 1.8rem; cursor: pointer; background: var(--panel-bg); border-radius: 50%; border: 2px solid var(--danger); width: 56px; height: 56px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px rgba(255,23,68,0.4);">🚪</div>
+            <div id="settings-trigger" onclick="app.ui.openSettings()" title="System Settings" style="font-size: 1.8rem; cursor: pointer; background: var(--panel-bg); border-radius: 50%; border: 2px solid var(--primary); width: 56px; height: 56px; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow-primary);">⚙️</div>
+        </div>
+
+        <div id="settings-modal" class="modal-overlay hidden">
+            <div class="moba-panel modal-content" style="border-color: var(--primary); box-shadow: var(--shadow-primary);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 class="text-primary" style="font-size: 2.4rem;">⚙️ SYSTEM SETTINGS</h3>
+                    <button onclick="app.ui.closeSettings()" style="background:transparent; border:none; color:white; font-size:2.4rem; cursor:pointer;">✕</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0; font-size: 1.6rem; font-weight: bold;">
+                    <span>🎵 Battle Music</span>
+                    <button class="moba-btn" id="btn-toggle-music" onclick="app.audio.toggleMusic()" style="width: 140px; padding: 14px; font-size: 1.4rem;">ON</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0; font-size: 1.6rem; font-weight: bold;">
+                    <span>🔊 Battle Sound</span>
+                    <button class="moba-btn" id="btn-toggle-sfx" onclick="app.audio.toggleSFX()" style="width: 140px; padding: 14px; font-size: 1.4rem;">ON</button>
+                </div>
+                <button class="moba-btn btn-gold mt-2" onclick="app.ui.closeSettings()">SAVE LOADOUT</button>
+            </div>
+        </div>
+
+        <!-- EXIT / RETREAT CONFIRMATION MODAL -->
+        <div id="exit-modal" class="modal-overlay hidden">
+            <div class="moba-panel modal-content" style="border-color: var(--danger); box-shadow: 0 0 30px rgba(255, 23, 68, 0.4);">
+                <div style="font-size: 4rem; margin-bottom: 10px;">🚪</div>
+                <h3 class="text-danger mb-2" style="font-size: 2.2rem; font-weight:900;">RETREAT TO LOBBY?</h3>
+                <p class="text-muted mb-3" style="font-size: 1.5rem;">Are you finished training for today? Your hero progress is safely saved.</p>
+                <div style="display:flex; gap:12px;">
+                    <button class="moba-btn btn-outline" style="border-color:#888; color:#888; font-size:1.4rem;" onclick="app.ui.hide('exit-modal')">CANCEL</button>
+                    <button class="moba-btn" style="background:linear-gradient(90deg,#DC2626,#FF1744); font-size:1.4rem;" onclick="app.ui.confirmExit()">RETREAT</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="transition-overlay">
+            <div style="margin-bottom: 16px;" id="trans-badge-container"></div>
+            <div class="transition-text" id="trans-title">SUMMONING BATTLEFIELD...</div>
+            <div style="background: var(--panel-bg); border: 2px solid var(--primary); padding: 24px; border-radius: 16px; margin-top: 24px; text-align: center; max-width: 85%;" id="trans-card">
+                <div id="trans-hero" style="font-size: 2.2rem; font-weight: 900; color: var(--text-main); margin-bottom: 6px;">HERO NAME</div>
+                <div id="trans-role" style="font-size: 1.5rem; color: var(--gold); font-weight: bold; margin-bottom: 10px;">ROLE</div>
+                <div id="trans-skill" style="font-size: 1.5rem; color: var(--primary); font-weight: bold; margin-bottom: 8px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px;">SKILL</div>
+                <div id="trans-desc" style="font-size: 1.4rem; color: var(--text-muted); line-height: 1.5;">Description</div>
+            </div>
+        </div>
+
+        <!-- RECALL CONFIRMATION MODAL -->
+        <div id="confirm-modal" class="modal-overlay hidden">
+            <div class="moba-panel modal-content" style="border-color: var(--danger); box-shadow: 0 0 30px rgba(255, 23, 68, 0.4);">
+                <div style="font-size: 4rem; margin-bottom: 10px;">🏳️</div>
+                <h3 class="text-danger mb-2" style="font-size: 2.2rem; font-weight:900;">ABORT BATTLE?</h3>
+                <p class="text-muted mb-3" style="font-size: 1.5rem;">Retreating from combat will forfeit your current battle progress and EXP.</p>
+                <div style="display:flex; gap:12px;">
+                    <button class="moba-btn btn-outline" style="border-color:#888; color:#888; font-size:1.4rem;" onclick="app.ui.hide('confirm-modal')">CONTINUE BATTLE</button>
+                    <button class="moba-btn" style="background:linear-gradient(90deg,#DC2626,#FF1744); font-size:1.4rem;" onclick="app.game.confirmRetreat()">CONFIRM RETREAT</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="rankup-overlay" class="modal-overlay hidden">
+            <div class="moba-panel modal-content" style="border-color: var(--gold); box-shadow: var(--shadow-gold);">
+                <div style="margin-bottom: 12px;" id="ru-badge-container"></div>
+                <div class="text-gold" style="font-size: 3rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px;">⚡ RANK PROMOTION ⚡</div>
+                <div style="display:flex; justify-content:center; align-items:center; gap:16px; margin: 20px 0;">
+                    <div id="ru-old-rank" style="font-size: 1.8rem; color: var(--text-muted); text-decoration: line-through;">WARRIOR III</div>
+                    <div style="font-size: 2.5rem; color: var(--gold);">⬇️</div>
+                    <div id="ru-new-rank" style="font-size: 2.2rem; font-weight: bold; color: var(--primary);">WARRIOR II</div>
+                </div>
+                <div id="ru-sub" style="font-size: 2rem; color: var(--success); font-weight:bold; line-height: 1.5; margin-bottom: 22px;">YOUR HERO HAS ASCENDED!</div>
+                <div style="background:rgba(0,0,0,0.4); padding:16px; border-radius:12px; margin-bottom:20px; text-align:left; border: 1px solid rgba(255,210,31,0.3);">
+                    <div class="text-gold" style="font-weight:bold; font-size:1.4rem; margin-bottom:8px;">🎁 RANK REWARDS:</div>
+                    <div style="font-size:1.4rem;">⭐ +100 Battle EXP</div>
+                    <div style="font-size:1.4rem;">💎 +50 Battle Gold</div>
+                </div>
+                <button class="moba-btn btn-gold" onclick="app.game.closeRankUp()">⚔️ CONTINUE RANKED</button>
+            </div>
+        </div>
+
+        <div id="ach-modal" class="modal-overlay hidden" style="z-index: 160000;">
+            <div class="moba-panel modal-content" style="border-color: var(--success); box-shadow: 0 0 30px rgba(0, 230, 118, 0.4); text-align: center;">
+                <div style="font-size: 5rem; margin-bottom: 10px;" id="ach-icon">🏅</div>
+                <div class="text-success" style="font-size: 2.2rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 8px;" id="ach-title">ACHIEVEMENT UNLOCKED</div>
+                <div id="ach-desc" style="font-size: 1.5rem; color: var(--text-main); margin-bottom: 16px; line-height: 1.4;">Description here</div>
+                <div style="background:rgba(0,0,0,0.4); padding:12px; border-radius:12px; margin-bottom:20px; border: 1px solid rgba(0,230,118,0.3);">
+                    <div style="font-weight:bold; font-size:1.4rem; color: var(--gold);">🎁 BATTLE REWARD:</div>
+                    <div style="font-size:1.4rem; color: #fff;" id="ach-rew">⭐ +50 Battle EXP | 💎 +20 Battle Gold</div>
+                </div>
+                <button class="moba-btn" style="background: linear-gradient(90deg, #00E676, #16A34A);" onclick="app.profile.showNextAch()">AWESOME!</button>
+            </div>
+        </div>
+
+        <!-- MAIN SPLASH / HERO ENTRY -->
+        <div id="screen-splash" class="screen screen-no-nav">
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                <div style="font-size: 6rem; filter: drop-shadow(0 0 25px var(--primary)); margin-bottom: 10px;">⚔️</div>
+                <div style="font-size: 4rem; font-weight: 900; color:var(--text-main); text-shadow: 0 0 15px var(--primary); line-height: 1.1; margin-bottom: 10px;">METRIC LEGENDS</div>
+                <div class="text-gold mb-4" style="font-size: 1.8rem; font-weight: bold; letter-spacing: 2px;">⚔️ BATTLE FOR KNOWLEDGE ⚔️</div>
+                <button class="moba-btn btn-gold" onclick="app.ui.showScreen('screen-login')" style="max-width: 360px; font-size: 1.8rem; padding: 22px;">SUMMON HERO</button>
+                <div class="text-muted mt-2" style="letter-spacing: 3px; font-weight:bold; font-size:1.3rem;">TRAIN • QUEUE • BATTLE • MASTER</div>
+            </div>
+        </div>
+
+        <!-- HERO ENTRY / SUMMON HERO -->
+        <div id="screen-login" class="screen screen-no-nav hidden">
+            <h2 class="text-center text-primary mb-4" style="font-size: 2.8rem; margin-top:20px;">SUMMON HERO</h2>
+            <div class="moba-panel">
+                <label style="display:block; font-weight:bold; font-size:1.5rem; margin-bottom:8px;">Hero Name:</label>
+                <input type="text" id="reg-name" class="moba-input" placeholder="Enter Hero Name" maxlength="15">
+                
+                <label style="display:block; font-weight:bold; font-size:1.5rem; margin-bottom:8px;">Hero Level / Grade:</label>
+                <input type="text" id="reg-grade" class="moba-input" value="Grade 11">
+                
+                <label style="display:block; font-weight:bold; font-size:1.5rem; margin-bottom:8px;">Squad:</label>
+                <input type="text" id="reg-section" class="moba-input" placeholder="e.g. Einstein">
+                
+                <label style="display:block; font-weight:bold; font-size:1.5rem; margin-bottom:12px;">Hero Avatar:</label>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <div class="avatar-opt" onclick="app.profile.selAvatar('🧙‍♂️', this)" style="font-size:3.5rem; cursor:pointer; padding:8px; border:2px solid var(--gold); border-radius:12px; background:rgba(255,210,31,0.2);">🧙‍♂️</div>
+                    <div class="avatar-opt" onclick="app.profile.selAvatar('🧝‍♀️', this)" style="font-size:3.5rem; cursor:pointer; padding:8px; border:2px solid transparent; border-radius:12px;">🧝‍♀️</div>
+                    <div class="avatar-opt" onclick="app.profile.selAvatar('🧛‍♂️', this)" style="font-size:3.5rem; cursor:pointer; padding:8px; border:2px solid transparent; border-radius:12px;">🧛‍♂️</div>
+                    <div class="avatar-opt" onclick="app.profile.selAvatar('🥷', this)" style="font-size:3.5rem; cursor:pointer; padding:8px; border:2px solid transparent; border-radius:12px;">🥷</div>
+                    <div class="avatar-opt" onclick="app.profile.selAvatar('🦸‍♂️', this)" style="font-size:3.5rem; cursor:pointer; padding:8px; border:2px solid transparent; border-radius:12px;">🦸‍♂️</div>
+                </div>
+                <input type="hidden" id="reg-avatar" value="🧙‍♂️">
+
+                <button class="moba-btn" onclick="app.profile.register()" style="font-size: 1.6rem;">ENTER BATTLE LOBBY</button>
+            </div>
+        </div>
+
+        <!-- BATTLE LOBBY (DASHBOARD) -->
+        <div id="screen-dashboard" class="screen hidden">
+            <!-- Hero Rank Profile Bar -->
+            <div class="moba-panel" style="border-color: var(--gold); padding: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div id="dash-avatar" style="font-size: 3.5rem; width: 85px; height: 85px; border-radius: 50%; border: 3px solid var(--gold); background: #1a2a4a; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow-gold);">🧙‍♂️</div>
+                        <div>
+                            <div id="dash-name" style="font-size: 2.2rem; font-weight: bold;">Name</div>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <div id="dash-rank" class="text-gold" style="font-size: 1.5rem; font-weight: bold; margin-top: 4px;">🏆 RANK</div>
+                                <div id="dash-stars" style="font-size:1.4rem; margin-top:4px;">⭐⭐⭐</div>
+                            </div>
+                            <div id="dash-title" class="text-primary" style="font-size: 1.3rem; font-weight: bold; margin-top: 4px;">TITLE</div>
+                        </div>
+                    </div>
+                    <div id="dash-badge-svg"></div>
+                </div>
+                <div class="mt-2 mb-1 text-muted" style="font-size: 1.3rem; display: flex; justify-content: space-between; font-weight: bold;">
+                    <span>Hero Rank Progress</span> <span id="dash-exp-txt">0 / 100 EXP</span>
+                </div>
+                <div class="bar-container mb-2"><div id="dash-exp-bar" class="bar-fill exp-fill" style="width: 0%;"></div></div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: bold;">
+                    <span class="text-gold" id="dash-coins">💎 0 Battle Gold</span>
+                    <span style="color: var(--gold);" id="dash-next-exp">0 EXP to Next</span>
+                </div>
+            </div>
+
+            <!-- DAILY MISSION PANEL -->
+            <div class="moba-panel mt-2 mb-2" id="daily-mission-panel" style="border-color: #FF1744; background: linear-gradient(135deg, rgba(255,23,68,0.1) 0%, rgba(5,11,25,0.95) 100%);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <div>
+                        <div class="text-danger" style="font-size:1.8rem; font-weight:900; letter-spacing:1px;">🔥 <span id="dash-streak-days">1</span> DAY WIN STREAK</div>
+                        <div class="text-muted" style="font-size:1.3rem; font-weight:bold;">Maintain your combat streak!</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:1.3rem; font-weight:bold; color:var(--text-muted);">Daily Mission:</div>
+                        <div class="text-gold" style="font-size:1.4rem; font-weight:900;">Clear 1 Ranked Battle</div>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.4); padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.1);">
+                    <span class="text-success" style="font-size:1.4rem; font-weight:bold;">Reward: +50 Battle EXP</span>
+                    <button class="moba-btn disabled" id="btn-claim-mission" onclick="app.profile.claimMission()" style="width:auto; min-height:40px; padding:8px 16px; font-size:1.3rem;">INCOMPLETE</button>
+                </div>
+            </div>
+
+            <!-- BATTLEMAP SELECTOR -->
+            <div id="map-selector-view">
+                <h3 class="text-center text-gold mb-2 mt-2" style="font-size: 2rem; font-weight:900; letter-spacing: 2px;">🗺️ SELECT BATTLEFIELD SAGA</h3>
+
+                <!-- SEASON 1 CARD -->
+                <div class="moba-card mb-2" onclick="app.ui.enterWorld('measurement')" style="border-color: rgba(0, 229, 255, 0.5); padding: 20px; text-align: center; box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);">
+                    <div class="text-primary mb-1" style="font-size: 1.3rem; font-weight: bold; letter-spacing: 3px;">SEASON 1 BATTLEFIELD</div>
+                    <div style="font-size: 2.4rem; font-weight: 900; margin-bottom: 6px; letter-spacing: 1px;">THE METRIC REALM</div>
+                    <div class="text-muted mb-2" style="font-size: 1.4rem; font-weight: bold;">⚔️ Length, Mass, Time & Volume Lanes</div>
+                    <div style="display: flex; justify-content: center; gap: 12px; font-size: 2rem; margin-bottom: 16px;">
+                        <span style="filter: drop-shadow(0 0 5px #00E676);">📏</span>
+                        <span style="filter: drop-shadow(0 0 5px #FFD21F);">⚖️</span>
+                        <span style="filter: drop-shadow(0 0 5px #00E5FF);">🧪</span>
+                        <span style="filter: drop-shadow(0 0 5px #1677FF);">⏱️</span>
+                        <span style="filter: drop-shadow(0 0 5px #FF1744);">👑</span>
+                    </div>
+                    <button class="moba-btn" style="padding: 12px; font-size: 1.4rem; pointer-events: none;">DEPLOY TO REALM</button>
+                </div>
+
+                <!-- SEASON 2 CARD -->
+                <div class="moba-card mb-3" onclick="app.ui.enterWorld('sci')" style="border-color: rgba(176, 38, 255, 0.5); padding: 20px; text-align: center; box-shadow: 0 0 20px rgba(176, 38, 255, 0.15);">
+                    <div class="text-sci mb-1" style="font-size: 1.3rem; font-weight: bold; letter-spacing: 3px;">SEASON 2 BATTLEFIELD</div>
+                    <div style="font-size: 2.4rem; font-weight: 900; margin-bottom: 6px; letter-spacing: 1px;">EXPONENT CITADEL</div>
+                    <div class="text-muted mb-2" style="font-size: 1.4rem; font-weight: bold;">🔥 Macro & Micro Scientific Notation</div>
+                    <div style="display: flex; justify-content: center; gap: 12px; font-size: 2rem; margin-bottom: 16px;">
+                        <span style="filter: drop-shadow(0 0 5px #00E5FF);">⚡</span>
+                        <span style="filter: drop-shadow(0 0 5px #b026ff);">🟣</span>
+                        <span style="filter: drop-shadow(0 0 5px #FFD21F);">👑</span>
+                    </div>
+                    <button class="moba-btn btn-sci" style="padding: 12px; font-size: 1.4rem; pointer-events: none;">DEPLOY TO CITADEL</button>
+                </div>
+            </div>
+
+            <!-- WORLD 1: MEASUREMENT REALM -->
+            <div id="world-measurement" class="hidden">
+                <div class="mb-2">
+                    <button class="moba-btn btn-outline" style="min-height: 40px; padding: 10px 16px; font-size: 1.3rem; width: auto; border-radius: 10px;" onclick="app.ui.backToMapSelector()">🔙 RETURN TO BATTLEFIELDS</button>
+                </div>
+                <h3 class="text-center text-primary mb-2" style="font-size: 2.2rem; font-weight:900;">⚔️ SEASON 1: METRIC REALM<br><span class="text-gold" style="font-size:1.4rem; letter-spacing: 2px;">APPROPRIATE VS INAPPROPRIATE SENSE</span></h3>
+                <div class="kingdom-map">
+                    
+                    <div class="map-node node-length" onclick="app.game.startPreGame('length')">
+                        <div class="node-inner">
+                            <div class="lane-header"><span class="lane-title text-success">🗡️ GOLD LANE</span><span class="lane-topic text-success" style="border:1px solid #00E676;">mm • cm • m • km</span></div>
+                            <div class="lane-hero mb-1">🗡️ RULER WARRIOR</div>
+                            <div class="lane-footer text-muted"><span id="lbl-len-mast">Skill Mastery: 0%</span> <span class="text-gold">+200 EXP</span></div>
+                        </div>
+                        <div class="lane-action">⚔️ QUEUE GOLD LANE</div>
+                    </div>
+                    <div class="map-path-connector"></div>
+                    
+                    <div class="map-node node-mass" onclick="app.game.startPreGame('mass')">
+                        <div class="node-inner">
+                            <div class="lane-header"><span class="lane-title text-gold">🛡️ EXP LANE</span><span class="lane-topic text-gold" style="border:1px solid #FFD21F;">mg • g • kg</span></div>
+                            <div class="lane-hero mb-1">🛡️ MASS GUARDIAN</div>
+                            <div class="lane-footer text-muted"><span id="lbl-mas-mast">Skill Mastery: 0%</span> <span class="text-gold">+200 EXP</span></div>
+                        </div>
+                        <div class="lane-action">💰 QUE EXP LANE</div>
+                    </div>
+                    <div class="map-path-connector"></div>
+
+                    <div class="map-node node-time" onclick="app.game.startPreGame('time')">
+                        <div class="node-inner">
+                            <div class="lane-header"><span class="lane-title" style="color:#1677FF;">🔮 MID LANE</span><span class="lane-topic" style="color:#1677FF; border:1px solid #1677FF;">Time & Temp Sense</span></div>
+                            <div class="lane-hero mb-1">🔮 CHRONO MAGE</div>
+                            <div class="lane-footer text-muted"><span id="lbl-tim-mast">Skill Mastery: 0%</span> <span class="text-gold">+200 EXP</span></div>
+                        </div>
+                        <div class="lane-action">🔮 QUE MID LANE</div>
+                    </div>
+                    <div class="map-path-connector"></div>
+                    
+                    <div class="map-node node-volume" onclick="app.game.startPreGame('volume')">
+                        <div class="node-inner">
+                            <div class="lane-header"><span class="lane-title text-primary">🧪 ROAM</span><span class="lane-topic text-primary" style="border:1px solid #00E5FF;">mL • L • cm³</span></div>
+                            <div class="lane-hero mb-1">🧪 VOLUME ALCHEMIST</div>
+                            <div class="lane-footer text-muted"><span id="lbl-vol-mast">Skill Mastery: 0%</span> <span class="text-gold">+200 EXP</span></div>
+                        </div>
+                        <div class="lane-action">🧪 QUE ROAM</div>
+                    </div>
+                    <div class="map-path-connector"></div>
+
+                    <div class="map-node node-castle" onclick="app.game.startPreGame('boss')">
+                        <div class="node-inner">
+                            <div class="lane-header" style="justify-content:center;"><span class="lane-topic text-danger" style="border:1px solid #FF1744;">The Great Metric Trial</span></div>
+                            <div class="lane-title text-danger mb-1" style="font-size:1.8rem;">👑 SAGA 1 FINAL TRIAL</div>
+                            <div class="lane-hero text-gold mb-1">👑 MEASUREMENT LORD</div>
+                            <div class="lane-footer text-muted" style="justify-content:center;"><span id="lbl-bos-mast">Skill Mastery: 0%</span></div>
+                        </div>
+                        <div class="lane-action">👑 SUMMON THE LORD</div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- WORLD 2: EXPONENT CITADEL -->
+            <div id="world-sci" class="hidden">
+                <div class="mb-2">
+                    <button class="moba-btn btn-outline-sci" style="min-height: 40px; padding: 10px 16px; font-size: 1.3rem; width: auto; border-radius: 10px;" onclick="app.ui.backToMapSelector()">🔙 RETURN TO BATTLEFIELDS</button>
+                </div>
+                <h3 class="text-center text-sci mb-2" style="font-size: 2.2rem; font-weight:900;">🔥 SEASON 2: EXPONENT CITADEL<br><span class="text-gold" style="font-size:1.4rem; letter-spacing: 2px;">MACRO & MICRO EXPONENT LAWS</span></h3>
+                <div class="kingdom-map sci-map">
+                    
+                    <div class="map-node node-power" onclick="app.game.startPreGame('power')">
+                        <div class="node-inner">
+                            <div class="lane-header"><span class="lane-title text-primary">⚡ MACRO LANE</span><span class="lane-topic text-primary" style="border:1px solid #00E5FF;">Large Numbers (10ⁿ)</span></div>
+                            <div class="lane-hero mb-1">⚡ POWER WARRIOR</div>
+                            <div class="lane-footer text-muted"><span id="lbl-pow-mast">Skill Mastery: 0%</span> <span class="text-gold">+200 EXP</span></div>
+                        </div>
+                        <div class="lane-action">⚡ QUE MACRO LANE</div>
+                    </div>
+                    <div class="map-path-connector sci-connector"></div>
+                    
+                    <div class="map-node node-precision" onclick="app.game.startPreGame('precision')">
+                        <div class="node-inner">
+                            <div class="lane-header"><span class="lane-title text-sci">🟣 MICRO LANE</span><span class="lane-topic text-sci" style="border:1px solid var(--sci-color);">Small Numbers (10⁻ⁿ)</span></div>
+                            <div class="lane-hero mb-1">🔮 SHADOW ASSASSIN</div>
+                            <div class="lane-footer text-muted"><span id="lbl-pre-mast">Skill Mastery: 0%</span> <span class="text-gold">+200 EXP</span></div>
+                        </div>
+                        <div class="lane-action">🟣 QUE MICRO LANE</div>
+                    </div>
+                    <div class="map-path-connector sci-connector"></div>
+
+                    <div class="map-node node-sci-castle" onclick="app.game.startPreGame('sciLord')" id="node-sci-boss">
+                        <div class="node-inner">
+                            <div class="lane-header" style="justify-content:center;"><span class="lane-topic text-gold" style="border:1px solid #FFD21F;">Scientific Notation War</span></div>
+                            <div class="lane-title text-gold mb-1" style="font-size:1.8rem;">👑 SAGA 2 FINAL TRIAL</div>
+                            <div class="lane-hero text-sci mb-1">👑 EXPONENT OVERLORD</div>
+                            <div class="lane-footer text-muted" style="justify-content:center;"><span id="lbl-sci-mast">Skill Mastery: 0%</span></div>
+                        </div>
+                        <div class="lane-action">👑 SUMMON THE OVERLORD</div>
+                    </div>
+
+                    <div class="map-path-connector sci-connector"></div>
+
+                    <div class="map-node" style="border-color:#00E676; box-shadow:0 0 15px rgba(0,230,118,0.3);" onclick="app.game.startPreGame('ultimate')">
+                        <div class="node-inner">
+                            <div class="lane-header" style="justify-content:center;"><span class="lane-topic text-success" style="border:1px solid #00E676;">LO1 + LO2 + LO3</span></div>
+                            <div class="lane-title text-success mb-1" style="font-size:1.8rem;">🏆 ULTIMATE BATTLE</div>
+                            <div class="lane-hero text-gold mb-1">🌟 SUPREME LEGEND LORD</div>
+                            <div class="lane-footer text-muted" style="justify-content:center;"><span id="lbl-ult-mast">Skill Mastery: 0%</span></div>
+                        </div>
+                        <div class="lane-action" style="background:rgba(0,230,118,0.2); color:#00E676;">🏆 QUE ULTIMATE ARENA</div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <div id="practice-quiz-panel" class="moba-panel mt-2 text-center" style="padding: 16px; margin-bottom: 0;">
+                <div style="display: flex; gap: 12px;">
+                    <button class="moba-btn btn-outline" onclick="app.ui.show('practice-modal')" style="font-size: 1.4rem; flex: 1; padding: 14px;">🎯 CLASSIC TRAINING</button>
+                    <button class="moba-btn btn-gold" onclick="app.ui.show('quiz-modal')" style="font-size: 1.4rem; flex: 1; padding: 14px;">📝 RANKED BATTLE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BATTLE ARENA SCREEN (TWO-BASE TUG-OF-WAR MOBA) -->
+        <div id="screen-game" class="screen screen-no-nav hidden">
+            <!-- MOBA TWO-BASE HEALTH HUD -->
+            <div style="background: rgba(0,0,0,0.6); border: 2px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 14px; margin-bottom: 16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:1.3rem; font-weight:900;">
+                    <span class="text-primary">🛡️ ALLY BASE (YOU)</span>
+                    <span class="text-gold" id="battle-lane-title">GOLD LANE</span>
+                    <span class="text-danger">⚔️ ENEMY LORD BASE</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <!-- Ally Base Bar -->
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; font-size:1.1rem; color:var(--text-muted); margin-bottom:4px;">
+                            <span>HP</span> <span id="ally-hp-text">100%</span>
+                        </div>
+                        <div class="bar-container" style="height:18px;"><div id="ally-hp-bar" class="bar-fill hp-fill" style="width:100%; background:linear-gradient(90deg,#00E5FF,#1677FF);"></div></div>
+                    </div>
+                    <!-- VS Badge -->
+                    <div style="font-size:2rem; font-weight:900; color:var(--gold); text-shadow:0 0 10px var(--gold);">VS</div>
+                    <!-- Enemy Lord Base Bar -->
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; font-size:1.1rem; color:var(--text-muted); margin-bottom:4px;">
+                            <span>LORD HP</span> <span id="enemy-hp-text">20/20</span>
+                        </div>
+                        <div class="bar-container" style="height:18px;"><div id="enemy-hp-bar" class="bar-fill hp-fill" style="width:100%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-header" style="margin-bottom: 10px;">
+                <div><span id="game-subtitle" class="text-gold" style="font-weight:900; font-size:1.4rem; letter-spacing:1px;">BATTLE WAVE</span></div>
+                <div style="display:flex; align-items:center; gap: 14px;">
+                    <div id="game-hearts" class="hidden" style="font-size: 1.8rem;">❤️❤️❤️</div>
+                    <div style="font-weight:bold; font-size: 1.4rem; letter-spacing:1px;">CHALLENGE <span id="g-cur" class="text-primary">1</span>/<span id="g-tot">20</span></div>
+                </div>
+            </div>
+
+            <div id="combo-hud" style="background:rgba(0,229,255,0.1); border:1.5px solid var(--primary); padding:10px 14px; border-radius:14px; margin-bottom:14px; display:flex; justify-content:space-between;">
+                <span id="combo-txt" class="text-primary" style="font-weight:bold; font-size:1.3rem; letter-spacing:1px;">🔥 KILL STREAK: 0</span>
+                <span id="shield-txt" class="text-muted" style="font-weight:bold; font-size:1.3rem;">🛡️ SHIELD: OFF</span>
+            </div>
+
+            <div id="q-diff" style="text-align:center; margin-bottom:8px; font-weight:bold; color:var(--primary); font-size:1.3rem; letter-spacing:2px;">🟢 TRAINING WAVE (1-5)</div>
+            <div id="q-text" class="question-box">Loading...</div>
+            <div id="q-opts" class="options-grid"></div>
+
+            <div class="game-controls">
+                <button class="control-btn" style="border-color:#888; color:#888;" onclick="app.game.prevQ()">⬅️ PREV</button>
+                <button class="control-btn control-btn-danger" onclick="app.game.retreat()">🏳️ RETREAT</button>
+            </div>
+        </div>
+
+        <div id="feedback-modal" class="modal-overlay hidden">
+            <div class="feedback-box" id="feed-box" style="width:90%; max-width:480px;">
+                <div id="feed-title" class="feed-title">CRITICAL HIT!</div>
+                <div id="feed-msg" style="font-size:1.6rem; margin-bottom:20px; line-height:1.5;">Explanation</div>
+                <button class="moba-btn" id="feed-btn" onclick="app.game.nextQ()" style="font-size:1.6rem;">CONTINUE BATTLE ➡️</button>
+            </div>
+        </div>
+
+        <div id="screen-results" class="screen screen-no-nav hidden">
+            <h2 class="text-center text-gold mb-2 mt-2" style="font-size: 3.5rem; letter-spacing: 2px;" id="res-title">🏆 VICTORY!</h2>
+            <div class="text-center text-primary mb-2" style="font-size: 1.8rem; font-weight:900; letter-spacing: 2px;" id="res-subtitle">MVP PERFORMANCE</div>
+            <div class="moba-panel text-center mb-3">
+                <div style="font-size: 5.5rem; font-weight: 900; color: var(--success);" id="res-score">20/20</div>
+                <div style="font-size: 1.6rem; color: var(--text-muted); font-weight:bold; margin-bottom:16px;">Precision Rate: <span id="res-acc" style="color:#fff;">100%</span></div>
+                
+                <div style="display:flex; justify-content:space-around; border-top:1px solid rgba(255,255,255,0.2); padding-top:16px; margin-bottom:16px;">
+                    <div><div class="text-success" style="font-size:2.2rem; font-weight:bold;" id="res-hit">20</div><div class="text-muted" style="font-size:1.2rem;">CRIT HITS</div></div>
+                    <div><div class="text-danger" style="font-size:2.2rem; font-weight:bold;" id="res-miss">0</div><div class="text-muted" style="font-size:1.2rem;">MISSED ATTACKS</div></div>
+                    <div><div class="text-gold" style="font-size:2.2rem; font-weight:bold;" id="res-exp">+200</div><div class="text-muted" style="font-size:1.2rem;">BATTLE EXP</div></div>
+                </div>
+                <div style="font-size: 1.4rem; color: var(--text-muted); background:rgba(0,0,0,0.3); padding:12px; border-radius:12px;">Highest Kill Streak: <span id="res-combo" class="text-primary">0</span> | Hero Mastery: <span id="res-speed" class="text-gold">0%</span></div>
+            </div>
+
+            <div id="wrong-review" class="moba-panel hidden" style="border-color:var(--danger); text-align:left;">
+                <h3 class="text-danger mb-2">📕 DAMAGE REPORT (BATTLE REVIEW)</h3>
+                <div id="wrong-list" style="max-height:220px; overflow-y:auto; font-size:1.4rem; line-height:1.5;"></div>
+                <button class="moba-btn mt-2" style="background:linear-gradient(90deg,#DC2626,#FF1744);" onclick="app.game.retryMissed()">⚔️ REMATCH MISSED ATTACKS</button>
+            </div>
+
+            <div class="options-grid">
+                <button class="moba-btn" onclick="app.ui.navTo('dashboard')" style="font-size: 1.6rem;">RETURN TO LOBBY</button>
+                <button class="moba-btn btn-outline" onclick="app.game.startPreGame(app.game.s.mode)" style="font-size: 1.6rem;">REMATCH BATTLE</button>
+            </div>
+        </div>
+
+        <div id="screen-arena" class="screen hidden">
+            <h2 class="text-center text-gold mb-4" style="font-size: 2.8rem;">🏆 RANK LADDER</h2>
+            <div id="arena-list" class="moba-panel text-center text-muted" style="font-size:1.4rem;">
+                Commander, the competitive arena connects via local network. Currently offline.
+            </div>
+        </div>
+
+        <div id="screen-training" class="screen hidden">
+            <h2 class="text-center text-primary mb-3" style="font-size: 2.8rem;">📖 HERO SKILLBOOK</h2>
+            <div style="display:flex; gap:10px; margin-bottom:16px;">
+                <button class="moba-btn" id="btn-tr-meas" onclick="app.ui.showTraining('meas')" style="flex:1; font-size:1.3rem; padding:12px;">⚔️ MEASUREMENT SENSE</button>
+                <button class="moba-btn btn-outline-sci" id="btn-tr-sci" onclick="app.ui.showTraining('sci')" style="flex:1; font-size:1.3rem; padding:12px;">🔥 EXPONENT LAWS</button>
+            </div>
+            
+            <div id="tr-meas-content">
+                <div class="text-center mb-3 mt-2">
+                    <h3 class="text-gold" style="font-size: 1.8rem; letter-spacing: 2px;">⚔️ METRIC REALM SKILLS</h3>
+                    <div class="text-muted" style="font-size: 1.3rem; font-weight: bold;">ACADEMY TRAINING PATH</div>
+                </div>
+
+                <!-- LENGTH LOOP -->
+                <div class="moba-card mb-3" style="border-color: #00E676; padding: 0; overflow: hidden; cursor: default;">
+                    <div style="background: rgba(0,230,118,0.15); padding: 14px 18px; border-bottom: 1px solid rgba(0,230,118,0.3);">
+                        <h3 class="text-success" style="margin:0; font-size:1.6rem; letter-spacing:1px;">📏 RULER WARRIOR (GOLD LANE)</h3>
+                    </div>
+                    <div style="padding: 10px 18px;">
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">📖 TRAIN</span>
+                            <span class="step-content text-muted" style="font-size:1.2rem; line-height:1.4; text-align:left;">Appropriate vs Inappropriate Length (mm, cm, m, km)</span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🎯 PRACTICE</span>
+                            <span class="step-content"><button class="moba-btn btn-outline tr-btn" style="border-color:#00E676; color:#00E676;" onclick="document.getElementById('prac-topic').value='prac_length'; app.ui.show('practice-modal')">CLASSIC TRAINING</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">⚔️ BATTLE</span>
+                            <span class="step-content"><button class="moba-btn tr-btn" style="background:linear-gradient(90deg,#00E676,#16A34A);" onclick="app.game.startPreGame('length')">RANKED BATTLE</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🏆 MASTERY</span>
+                            <span class="step-content text-success" style="font-weight:900;"><span id="tr-len-mast">0</span>% / 90%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MASS LOOP -->
+                <div class="moba-card mb-3" style="border-color: #FFD21F; padding: 0; overflow: hidden; cursor: default;">
+                    <div style="background: rgba(255,210,31,0.15); padding: 14px 18px; border-bottom: 1px solid rgba(255,210,31,0.3);">
+                        <h3 class="text-gold" style="margin:0; font-size:1.6rem; letter-spacing:1px;">⚖️ MASS GUARDIAN (EXP LANE)</h3>
+                    </div>
+                    <div style="padding: 10px 18px;">
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">📖 TRAIN</span>
+                            <span class="step-content text-muted" style="font-size:1.2rem; line-height:1.4; text-align:left;">Choose appropriate unit based on object size (mg, g, kg)</span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🎯 PRACTICE</span>
+                            <span class="step-content"><button class="moba-btn btn-outline tr-btn" style="border-color:#FFD21F; color:#FFD21F;" onclick="document.getElementById('prac-topic').value='prac_mass'; app.ui.show('practice-modal')">CLASSIC TRAINING</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">⚔️ BATTLE</span>
+                            <span class="step-content"><button class="moba-btn tr-btn" style="background:linear-gradient(90deg,#FFD21F,#D97706); color:#000;" onclick="app.game.startPreGame('mass')">RANKED BATTLE</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🏆 MASTERY</span>
+                            <span class="step-content text-gold" style="font-weight:900;"><span id="tr-mas-mast">0</span>% / 90%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TIME & TEMP LOOP -->
+                <div class="moba-card mb-3" style="border-color: #1677FF; padding: 0; overflow: hidden; cursor: default;">
+                    <div style="background: rgba(22,119,255,0.15); padding: 14px 18px; border-bottom: 1px solid rgba(22,119,255,0.3);">
+                        <h3 class="mb-0" style="margin:0; font-size:1.6rem; letter-spacing:1px; color:#1677FF;">⏱️ CHRONO MAGE (MID LANE)</h3>
+                    </div>
+                    <div style="padding: 10px 18px;">
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">📖 TRAIN</span>
+                            <span class="step-content text-muted" style="font-size:1.2rem; line-height:1.4; text-align:left;">Recognize whether time/temp makes sense</span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🎯 PRACTICE</span>
+                            <span class="step-content"><button class="moba-btn btn-outline tr-btn" style="border-color:#1677FF; color:#1677FF;" onclick="document.getElementById('prac-topic').value='prac_time'; app.ui.show('practice-modal')">CLASSIC TRAINING</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">⚔️ BATTLE</span>
+                            <span class="step-content"><button class="moba-btn tr-btn" style="background:linear-gradient(90deg,#1677FF,#0958d9);" onclick="app.game.startPreGame('time')">RANKED BATTLE</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🏆 MASTERY</span>
+                            <span class="step-content" style="font-weight:900; color:#1677FF;"><span id="tr-tim-mast">0</span>% / 90%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOLUME LOOP -->
+                <div class="moba-card mb-3" style="border-color: #00E5FF; padding: 0; overflow: hidden; cursor: default;">
+                    <div style="background: rgba(0,229,255,0.15); padding: 14px 18px; border-bottom: 1px solid rgba(0,229,255,0.3);">
+                        <h3 class="text-primary" style="margin:0; font-size:1.6rem; letter-spacing:1px;">🧪 VOLUME ALCHEMIST (ROAM)</h3>
+                    </div>
+                    <div style="padding: 10px 18px;">
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">📖 TRAIN</span>
+                            <span class="step-content text-muted" style="font-size:1.2rem; line-height:1.4; text-align:left;">Choose appropriate unit for liquid & container size (mL, L, cm³)</span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🎯 PRACTICE</span>
+                            <span class="step-content"><button class="moba-btn btn-outline tr-btn" onclick="document.getElementById('prac-topic').value='prac_volume'; app.ui.show('practice-modal')">CLASSIC TRAINING</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">⚔️ BATTLE</span>
+                            <span class="step-content"><button class="moba-btn tr-btn" onclick="app.game.startPreGame('volume')">RANKED BATTLE</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🏆 MASTERY</span>
+                            <span class="step-content text-primary" style="font-weight:900;"><span id="tr-vol-mast">0</span>% / 90%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tr-sci-content" class="hidden">
+                <div class="text-center mb-3 mt-2">
+                    <h3 class="text-sci" style="font-size: 1.8rem; letter-spacing: 2px;">🔥 EXPONENT CITADEL SKILLS</h3>
+                    <div class="text-gold" style="font-size: 1.3rem; font-weight: bold;">ACADEMY TRAINING PATH</div>
+                </div>
+                
+                <!-- MACRO LOOP -->
+                <div class="moba-card mb-3" style="border-color: var(--primary); padding: 0; overflow: hidden; cursor: default;">
+                    <div style="background: rgba(0,229,255,0.15); padding: 14px 18px; border-bottom: 1px solid rgba(0,229,255,0.3);">
+                        <h3 class="text-primary" style="margin:0; font-size:1.6rem; letter-spacing:1px;">⚡ POWER WARRIOR (MACRO LANE)</h3>
+                    </div>
+                    <div style="padding: 10px 18px;">
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">📖 TRAIN</span>
+                            <span class="step-content text-muted" style="font-size:1.2rem; line-height:1.4; text-align:left;">Positive Exponents (10ⁿ) & scientific notation conversion</span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🎯 PRACTICE</span>
+                            <span class="step-content"><button class="moba-btn btn-outline tr-btn" onclick="document.getElementById('prac-topic').value='power_prac'; app.ui.show('practice-modal')">CLASSIC TRAINING</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">⚔️ BATTLE</span>
+                            <span class="step-content"><button class="moba-btn tr-btn" onclick="app.game.startPreGame('power')">RANKED BATTLE</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🏆 MASTERY</span>
+                            <span class="step-content text-primary" style="font-weight:900;"><span id="tr-pow-mast">0</span>% / 90%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MICRO LOOP -->
+                <div class="moba-card mb-3" style="border-color: var(--sci-color); padding: 0; overflow: hidden; cursor: default;">
+                    <div style="background: rgba(176,38,255,0.15); padding: 14px 18px; border-bottom: 1px solid rgba(176,38,255,0.3);">
+                        <h3 class="text-sci" style="margin:0; font-size:1.6rem; letter-spacing:1px;">🟣 SHADOW ASSASSIN (MICRO LANE)</h3>
+                    </div>
+                    <div style="padding: 10px 18px;">
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">📖 TRAIN</span>
+                            <span class="step-content text-muted" style="font-size:1.2rem; line-height:1.4; text-align:left;">Negative Exponents (10⁻ⁿ) & decimal conversion</span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🎯 PRACTICE</span>
+                            <span class="step-content"><button class="moba-btn btn-outline-sci tr-btn" onclick="document.getElementById('prac-topic').value='precision_prac'; app.ui.show('practice-modal')">CLASSIC TRAINING</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">⚔️ BATTLE</span>
+                            <span class="step-content"><button class="moba-btn btn-sci tr-btn" onclick="app.game.startPreGame('precision')">RANKED BATTLE</button></span>
+                        </div>
+                        <div class="loop-step">
+                            <span class="step-icon text-muted">🏆 MASTERY</span>
+                            <span class="step-content text-sci" style="font-weight:900;"><span id="tr-pre-mast">0</span>% / 90%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="moba-panel text-center mt-3" style="border-color:var(--sci-color);">
+                    <h3 class="text-sci mb-2">⚡ DECIMAL DASH SIMULATOR</h3>
+                    <div class="dec-anim-container" id="dec-anim-box">75000</div>
+                    <button class="moba-btn btn-sci" onclick="app.ui.playDecimalAnim()">ACTIVATE BLINK</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-profile" class="screen hidden">
+            <h2 class="text-center text-primary mb-3" style="font-size: 2.8rem;">⚔️ HERO PROFILE</h2>
+            
+            <div class="moba-panel text-center" style="border-color: var(--gold); background: linear-gradient(135deg, rgba(14,28,58,0.98) 0%, rgba(5,11,25,0.98) 100%); position:relative;">
+                <div id="prof-svg" style="margin: 0 auto 12px;"></div>
+                <h3 id="prof-name" style="font-size:2.8rem; font-weight:900; letter-spacing:1px; text-transform:uppercase;">Name</h3>
+                
+                <div style="display:flex; justify-content:center; align-items:center; gap:8px;">
+                    <div id="prof-rank" class="text-gold" style="font-size: 1.8rem; font-weight:bold;">LEGEND II</div>
+                    <div id="prof-stars" style="font-size: 1.5rem;">⭐⭐</div>
+                </div>
+                
+                <div id="prof-title" class="text-primary mt-1 mb-1" style="font-size: 1.4rem; font-weight:bold; letter-spacing:2px;">BATTLE TITLE</div>
+                <div id="prof-emblem" class="text-success mb-2" style="font-size: 1.3rem; font-weight:bold;">🛡️ NO EMBLEM EQUIPPED</div>
+                
+                <hr style="border-color:rgba(255,255,255,0.1); margin: 16px 0;">
+                
+                <!-- Hero Core Stats Grid -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; text-align:center; font-size:1.3rem; font-weight:bold; text-transform:uppercase;">
+                    <div style="background:rgba(0,0,0,0.4); padding:12px; border-radius:12px; border:1px solid rgba(0,229,255,0.2);">
+                        <span class="text-muted">⚔️ HERO POWER</span><br><span id="prof-power" style="font-size:2.2rem; color:var(--primary); font-weight:900;">1,285</span>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4); padding:12px; border-radius:12px; border:1px solid rgba(255,210,31,0.2);">
+                        <span class="text-muted">🔥 WIN STREAK</span><br><span id="prof-streak" style="font-size:2.2rem; color:var(--gold); font-weight:900;">12</span>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4); padding:12px; border-radius:12px; border:1px solid rgba(0,230,118,0.2);">
+                        <span class="text-muted">🎯 PRECISION RATE</span><br><span id="prof-acc" style="font-size:2.2rem; color:var(--success); font-weight:900;">94%</span>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.4); padding:12px; border-radius:12px; border:1px solid rgba(255,23,68,0.2);">
+                        <span class="text-muted">🏆 LORD KILLS</span><br><span id="prof-lords" style="font-size:2.2rem; color:var(--danger); font-weight:900;">7</span>
+                    </div>
+                    <div style="grid-column: span 2; background:rgba(0,0,0,0.4); padding:16px; border-radius:12px; border:1px solid rgba(139,61,255,0.3);">
+                        <span class="text-muted">🧠 OVERALL HERO MASTERY</span><br><span id="prof-overall-mast" style="font-size:2.5rem; color:var(--secondary); font-weight:900;">82%</span>
+                    </div>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.1); margin: 16px 0;">
+
+                <!-- Battlefield Masteries -->
+                <div style="text-align:left;">
+                    <h4 class="text-gold text-center mb-2" style="font-size:1.5rem; letter-spacing:2px;">📚 BATTLEFIELDS</h4>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:10px 14px; border-radius:10px; margin-bottom:8px;">
+                        <span style="font-size:1.4rem; font-weight:bold;">⚔️ Metric Realm</span>
+                        <span id="prof-meas-mast" class="text-success" style="font-size:1.5rem; font-weight:bold;">91%</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:10px 14px; border-radius:10px;">
+                        <span style="font-size:1.4rem; font-weight:bold;">🔥 Exponent Citadel</span>
+                        <span id="prof-sci-mast" class="text-sci" style="font-size:1.5rem; font-weight:bold;">76%</span>
+                    </div>
+                </div>
+
+                <hr style="border-color:rgba(255,255,255,0.1); margin: 16px 0;">
+
+                <!-- Next Rank Progress -->
+                <div>
+                    <h4 style="font-size:1.4rem; font-weight:bold; margin-bottom:8px;" class="text-muted">RANK TIER: <span id="prof-next-rank" style="color:#fff;">LEGEND I</span></h4>
+                    <div class="bar-container mb-1" style="height:14px;"><div id="prof-next-bar" class="bar-fill exp-fill" style="width: 82%;"></div></div>
+                    <div id="prof-next-req" class="text-gold" style="font-size:1.2rem; font-weight:bold;">145 Battle EXP Needed</div>
+                </div>
+                
+                <hr style="border-color:rgba(255,255,255,0.1); margin: 16px 0;">
+                
+                <!-- Achievements Grid -->
+                <div style="text-align:left;">
+                    <h4 class="text-gold text-center mb-2" style="font-size:1.5rem; letter-spacing:2px;">🏅 BATTLE ACHIEVEMENTS</h4>
+                    <div id="prof-ach-list" style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;"></div>
+                </div>
+            </div>
+            
+            <div class="moba-panel mb-3">
+                <h3 class="text-gold mb-2" style="font-size:1.7rem;">🛒 BATTLE SHOP</h3>
+                <div id="shop-list" style="display:grid; gap:10px;"></div>
+            </div>
+            
+            <div class="moba-panel mb-3">
+                <h3 class="text-gold mb-2" style="font-size:1.7rem;">🎨 HERO CUSTOMIZATION</h3>
+                <label style="font-size:1.4rem; font-weight:bold;">Hero Title:</label>
+                <select id="sel-title" class="moba-select" onchange="app.profile.update('title', this.value)"></select>
+                <label style="font-size:1.4rem; font-weight:bold;">Battle Emblem:</label>
+                <select id="sel-emblem" class="moba-select" onchange="app.profile.update('emblem', this.value)"></select>
+                <label style="font-size:1.4rem; font-weight:bold;">Battlefield Theme:</label>
+                <select id="sel-bg" class="moba-select" onchange="app.profile.update('background', this.value)">
+                    <option value="galaxy">🌌 Galaxy Dark</option>
+                    <option value="emerald">🟢 Emerald</option>
+                    <option value="crimson">🔴 Crimson</option>
+                    <option value="sci">🟣 Cosmic Citadel</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Practice & Quiz Modals -->
+        <div id="practice-modal" class="modal-overlay hidden">
+            <div class="moba-panel modal-content">
+                <h3 class="text-primary mb-3" style="font-size: 2.2rem;">🎯 CLASSIC TRAINING</h3>
+                <p class="text-muted mb-3" style="font-size:1.3rem;">Train your Hero skills without affecting your rank tier.</p>
+                <select id="prac-topic" class="moba-select">
+                    <option value="prac_length">📏 Length Training</option>
+                    <option value="prac_mass">⚖️ Mass Training</option>
+                    <option value="prac_time">⏱️ Time & Temp Training</option>
+                    <option value="prac_volume">🧪 Volume Training</option>
+                    <option value="power_prac">⚡ Positive Exponent Training</option>
+                    <option value="precision_prac">🟣 Negative Exponent Training</option>
+                </select>
+                <select id="prac-count" class="moba-select"><option value="5">5 Battle Waves</option><option value="10">10 Battle Waves</option><option value="20" selected>20 Battle Waves</option></select>
+                <div style="display:flex; gap:10px;">
+                    <button class="moba-btn btn-outline" onclick="app.ui.hide('practice-modal')">RETREAT</button>
+                    <button class="moba-btn btn-gold" onclick="app.game.startPractice()">QUEUE CLASSIC</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="quiz-modal" class="modal-overlay hidden">
+            <div class="moba-panel modal-content" style="border-color:var(--gold);">
+                <h3 class="text-gold mb-3" style="font-size: 2.2rem;">📝 RANKED BATTLE</h3>
+                <p class="text-muted mb-3" style="font-size:1.3rem;">Queue for Ranked Challenge and prove your Hero Mastery.</p>
+                <select id="qz-topic" class="moba-select">
+                    <option value="boss">👑 The Great Metric Trial (Saga 1)</option>
+                    <option value="sciLord">👑 Scientific Notation War (Saga 2)</option>
+                    <option value="ultimate">🏆 Ultimate Battle (LO1 + LO2 + LO3)</option>
+                </select>
+                <select id="qz-count" class="moba-select"><option value="10">10 Battle Waves</option><option value="20" selected>20 Battle Waves</option></select>
+                <div style="display:flex; gap:10px;">
+                    <button class="moba-btn btn-outline" onclick="app.ui.hide('quiz-modal')">RETREAT</button>
+                    <button class="moba-btn btn-gold" onclick="app.game.startQuiz()">QUEUE RANKED</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav" id="bottom-nav">
+            <div class="nav-item active" onclick="app.ui.navTo('dashboard', this)"><div class="nav-icon">🏠</div><span>LOBBY</span></div>
+            <div class="nav-item" onclick="app.ui.navTo('arena', this)"><div class="nav-icon">🏆</div><span>RANK</span></div>
+            <div class="nav-item" onclick="app.ui.navTo('training', this)"><div class="nav-icon">📖</div><span>SKILLS</span></div>
+            <div class="nav-item" onclick="app.ui.navTo('profile', this)"><div class="nav-icon">👤</div><span>HERO</span></div>
+        </div>
+
+    </div>
+
+    <script>
+        const app = {
+            audio: {
+                ctx: null, mus: true, sfx: true,
+                init: function() { if(!this.ctx) { window.AudioContext = window.AudioContext || window.webkitAudioContext; this.ctx = new AudioContext(); } if(this.ctx.state === 'suspended') this.ctx.resume(); },
+                play: function(f, t, d, v=0.1) { if(!this.sfx || !this.ctx) return; try { const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=t; o.frequency.value=f; g.gain.setValueAtTime(v, this.ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime+d); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+d); }catch(e){} },
+                click: function() { this.play(600, 'sine', 0.1, 0.05); },
+                correct: function() { this.play(523, 'triangle', 0.1); setTimeout(()=>this.play(659,'triangle',0.15), 100); },
+                wrong: function() { this.play(200, 'sawtooth', 0.2); setTimeout(()=>this.play(150,'sawtooth',0.3), 150); },
+                win: function() { [523, 659, 783, 1046].forEach((f,i)=>setTimeout(()=>this.play(f,'sine',0.2), i*100)); },
+                toggleMusic: function() { this.mus = !this.mus; document.getElementById('btn-toggle-music').innerText = this.mus ? 'ON' : 'OFF'; document.getElementById('btn-toggle-music').className = this.mus ? 'moba-btn' : 'moba-btn btn-outline'; },
+                toggleSFX: function() { this.sfx = !this.sfx; document.getElementById('btn-toggle-sfx').innerText = this.sfx ? 'ON' : 'OFF'; document.getElementById('btn-toggle-sfx').className = this.sfx ? 'moba-btn' : 'moba-btn btn-outline'; }
+            },
+            state: {
+                p: { name:'', grade:'Grade 11', sec:'', avatar:'🧙‍♂️', exp:0, coins:0, rankIdx:0, title:'New Recruit', bg:'galaxy', unlockedTitles:['New Recruit'], unlockedEmblems:['None'], equippedEmblem:'None', qTot:0, qCor:0, lordVictories:0 },
+                prog: { length:0, mass:0, volume:0, time:0, boss:0 },
+                sciProg: { power:0, precision:0, sciLord:0, ultimate:0 },
+                ach: { firstBlood:false, sharpShooter:false, perfect20:false, decShifter:false, sciLegend:false, firstVictory:false, comboMaster:false, rulerMaster:false, scienceSage:false, lordSlayer:false },
+                streak: { days:1, date:'', claimed:false }
+            },
+            ranks: [
+                {n:'ROOKIE III', s:'🥉', title:'New Recruit', req:0}, {n:'ROOKIE II', s:'🥉', title:'New Recruit', req:50}, {n:'ROOKIE I', s:'🥉', title:'New Recruit', req:100},
+                {n:'WARRIOR III', s:'⚔️', title:'Battlefield Fighter', req:150}, {n:'WARRIOR II', s:'⚔️', title:'Battlefield Fighter', req:200}, {n:'WARRIOR I', s:'⚔️', title:'Battlefield Fighter', req:250},
+                {n:'ELITE III', s:'🛡️', title:'Skilled Warrior', req:350}, {n:'ELITE II', s:'🛡️', title:'Skilled Warrior', req:450}, {n:'ELITE I', s:'🛡️', title:'Skilled Warrior', req:550},
+                {n:'MASTER III', s:'👑', title:'Battle Master', req:700}, {n:'MASTER II', s:'👑', title:'Battle Master', req:850}, {n:'MASTER I', s:'👑', title:'Battle Master', req:1000},
+                {n:'GRANDMASTER III', s:'🔥', title:'Elite Commander', req:1200}, {n:'GRANDMASTER II', s:'🔥', title:'Elite Commander', req:1400}, {n:'GRANDMASTER I', s:'🔥', title:'Elite Commander', req:1600},
+                {n:'EPIC III', s:'💎', title:'Legendary Fighter', req:1900}, {n:'EPIC II', s:'💎', title:'Legendary Fighter', req:2200}, {n:'EPIC I', s:'💎', title:'Legendary Fighter', req:2500},
+                {n:'LEGEND III', s:'🔮', title:'Knowledge Legend', req:2900}, {n:'LEGEND II', s:'🔮', title:'Knowledge Legend', req:3300}, {n:'LEGEND I', s:'🔮', title:'Knowledge Legend', req:3700},
+                {n:'MYTHIC', s:'🌌', title:'Mythic Hero', req:4200},
+                {n:'MYTHIC HONOR', s:'👑', title:'Supreme Commander', req:5000},
+                {n:'MYTHIC GLORY', s:'✨', title:'Lord of Knowledge', req:6000}
+            ],
+            shop: [ 
+                {id:'Measurement Emblem', c:200, t:'emblem', desc:'+15% Measurement EXP'}, {id:'Exponent Emblem', c:200, t:'emblem', desc:'+15% Sci-Notation EXP'}, {id:'Accuracy Emblem', c:300, t:'emblem', desc:'+50 EXP for 90%+ Rate'}, {id:'Streak Emblem', c:300, t:'emblem', desc:'+2 Gold per Kill Streak'}
+            ],
+            qBank: {},
+            
+            initQ: function() {
+                const add = (b,q,o,a,d,e) => { if(!this.qBank[b]) this.qBank[b]=[]; this.qBank[b].push({q:q, opts:o, a:a, diff:d, exp:e}); };
+                
+                // --- SAGA 1: GOLD LANE (LENGTH) APPROPRIATE VS INAPPROPRIATE ---
+                const lengthQs = [
+                    {q: "A pencil is measured as 15 km long. Is this measurement appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "A pencil is a small object; centimeters or millimeters are appropriate."},
+                    {q: "The distance between two municipalities is measured as 25 cm. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Distance between municipalities spans towns, requiring kilometers."},
+                    {q: "The thickness of a sheet of paper is measured as 0.1 mm. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Millimeters are ideal for measuring very thin items like paper."},
+                    {q: "The height of a classroom door is measured as 2 m. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Meters are ideal for human-scale objects like doors."},
+                    {q: "The length of a fingernail is measured as 1 cm. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Centimeters correctly describe small body parts."},
+                    {q: "What metric unit is most appropriate for the length of a pencil?", opts: ["mm", "cm", "m", "km"], a: "cm", diff: "⚔️ MINION WAVE (6-10)", exp: "Pencils are typically 10–20 cm long."},
+                    {q: "What unit is most appropriate for the distance between two cities?", opts: ["mm", "cm", "m", "km"], a: "km", diff: "⚔️ MINION WAVE (6-10)", exp: "Inter-city distances require kilometers."},
+                    {q: "What unit is best for measuring the thickness of a sheet of paper?", opts: ["mm", "cm", "m", "km"], a: "mm", diff: "⚔️ MINION WAVE (6-10)", exp: "Paper is paper-thin, measured in millimeters."},
+                    {q: "What unit is appropriate for the height of a classroom door?", opts: ["mm", "cm", "m", "km"], a: "m", diff: "⚔️ MINION WAVE (6-10)", exp: "Standard doors are about 2 meters tall."},
+                    {q: "Which is the most appropriate unit for the length of a fingernail?", opts: ["km", "m", "cm", "mm"], a: "mm", diff: "⚔️ MINION WAVE (6-10)", exp: "Fingernails are tiny, measured in millimeters."},
+                    {q: "A road between two towns = 3 cm. Is the measurement appropriate?", opts: ["Appropriate", "Inappropriate — km is required"], a: "Inappropriate — km is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "A road cannot be 3 cm long; kilometers are needed."},
+                    {q: "A school hallway is approximately 25 mm long. Is this appropriate?", opts: ["Appropriate", "Inappropriate — m is required"], a: "Inappropriate — m is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Hallways are room-sized, requiring meters."},
+                    {q: "A table is recorded as 120 km long. Is this appropriate?", opts: ["Appropriate", "Inappropriate — cm is required"], a: "Inappropriate — cm is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Tables are furniture-sized, measured in centimeters or meters."},
+                    {q: "A race track is 3 cm long. Is this appropriate?", opts: ["Appropriate", "Inappropriate — km is required"], a: "Inappropriate — km is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Race tracks span kilometers."},
+                    {q: "A strand of hair is 4 m thick. Is this appropriate?", opts: ["Appropriate", "Inappropriate — mm is required"], a: "Inappropriate — mm is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Hair is microscopic in width, measured in millimeters."},
+                    {q: "Maria measures the thickness of a coin using kilometers. Why is this inappropriate?", opts: ["A coin is tiny; mm or cm is appropriate.", "Kilometers are used for mass.", "Kilometers are used for temperature.", "Coins cannot be measured."], a: "A coin is tiny; mm or cm is appropriate.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Coins require small units like millimeters."},
+                    {q: "A student walks 1.5 km to school. Why is kilometers appropriate here?", opts: ["It describes a short paper width.", "It describes a significant walking distance between locations.", "It measures liquid capacity.", "It measures temperature."], a: "It describes a significant walking distance between locations.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Walking to school spans across town areas, measured in km."},
+                    {q: "A basketball court is measured using millimeters. Why is this inappropriate?", opts: ["MM is too small for a court; meters should be used.", "MM measures mass.", "MM measures time.", "MM is the best unit for courts."], a: "MM is too small for a court; meters should be used.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Basketball courts are large, requiring meters."},
+                    {q: "A ribbon is 2 m long. Why is meters appropriate?", opts: ["It is a moderate length suitable for fabric and ribbon.", "It measures heavy objects.", "It measures hot temperatures.", "It measures micro-cells."], a: "It is a moderate length suitable for fabric and ribbon.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Ribbons are typically measured in meters or centimeters."},
+                    {q: "BOSS: A student says: 'The distance from Odiongan to another municipality is 25 cm.' Is this appropriate?", opts: ["Yes, because centimeters measure distance.", "No, because kilometers are more appropriate for a long distance.", "Yes, because centimeters are smaller.", "No, because meters cannot measure distance."], a: "No, because kilometers are more appropriate for a long distance.", diff: "👑 BOSS BATTLE (20)", exp: "Inter-town distance is massive; kilometers (km) are required."}
+                ];
+                lengthQs.forEach(i => add('length', i.q, i.opts, i.a, i.diff, i.exp));
+                lengthQs.forEach(i => add('prac_length', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 1: EXP LANE (MASS) APPROPRIATE VS INAPPROPRIATE ---
+                const massQs = [
+                    {q: "A medicine tablet has a mass of 500 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Medicines contain tiny doses measured in milligrams."},
+                    {q: "A school bag has a mass of 50 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "School bags are heavy, requiring kilograms."},
+                    {q: "A grain of rice has a mass of 20 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Grains of rice are tiny, measured in milligrams."},
+                    {q: "A watermelon has a mass of 4 kg. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Watermelons are heavy fruits measured in kilograms."},
+                    {q: "An adult person has a mass of 200 g. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Adults weigh 50-90 kg, not 200 grams."},
+                    {q: "What unit is most appropriate for the mass of a school bag?", opts: ["mg", "g", "kg"], a: "kg", diff: "⚔️ MINION WAVE (6-10)", exp: "Bags filled with books weigh kilograms."},
+                    {q: "What unit is appropriate for the mass of a medicine tablet?", opts: ["kg", "g", "mg"], a: "mg", diff: "⚔️ MINION WAVE (6-10)", exp: "Tablets use milligrams."},
+                    {q: "What unit is best for measuring the mass of a watermelon?", opts: ["mg", "g", "kg"], a: "kg", diff: "⚔️ MINION WAVE (6-10)", exp: "Watermelons use kilograms."},
+                    {q: "Which is the most appropriate unit for a single paper clip?", opts: ["mg", "g", "kg"], a: "g", diff: "⚔️ MINION WAVE (6-10)", exp: "Paper clips weigh about 1 gram."},
+                    {q: "What unit is appropriate for a truck carrying heavy goods?", opts: ["g", "kg", "mg"], a: "kg", diff: "⚔️ MINION WAVE (6-10)", exp: "Heavy freight uses kilograms."},
+                    {q: "A grain of rice is recorded as weighing 2 kg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — mg or g is required"], a: "Inappropriate — mg or g is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "A single grain of rice cannot weigh 2 kg."},
+                    {q: "A truck carrying goods is recorded as 5,000 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — kg is required"], a: "Inappropriate — kg is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Trucks weigh thousands of kilograms, not milligrams."},
+                    {q: "An adult person is recorded as weighing 70 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — kg is required"], a: "Inappropriate — kg is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "People weigh kilograms."},
+                    {q: "A bag of flour is recorded as 500 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — g or kg is required"], a: "Inappropriate — g or kg is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Bags of flour weigh hundreds of grams or kilograms."},
+                    {q: "A paper clip is recorded as weighing 5 kg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — g is required"], a: "Inappropriate — g is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Clips weigh grams."},
+                    {q: "A grocery store records the mass of a sack of rice as 25 mg. Why is this inappropriate?", opts: ["25 mg is paper-thin; sacks require kilograms.", "mg is used for distance.", "mg measures temperature.", "It is completely correct."], a: "25 mg is paper-thin; sacks require kilograms.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Sacks of rice are heavy, measured in kg."},
+                    {q: "A fruit basket contains 3 kg of mangoes. Why is kilograms appropriate?", opts: ["Mangoes in a basket have substantial mass fitting kilograms.", "Mangoes measure length in km.", "Mangoes measure volume in liters.", "Mangoes have no mass."], a: "Mangoes in a basket have substantial mass fitting kilograms.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Fruit baskets weigh several kilograms."},
+                    {q: "A tiny vitamin pill is weighed in kilograms. Why is this an error?", opts: ["Vitamins are microscopic doses; mg should be used.", "Kilograms measure liquid.", "Kilograms measure speed.", "Pills weigh 50 kg."], a: "Vitamins are microscopic doses; mg should be used.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Vitamins require milligrams."},
+                    {q: "A student states their mass is 50 kg. Why is this reasonable?", opts: ["50 kg is a normal human adolescent mass.", "50 kg measures paper thickness.", "50 kg measures room temperature.", "50 kg measures liquid juice."], a: "50 kg is a normal human adolescent mass.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Teens typically weigh 40-70 kg."},
+                    {q: "BOSS: A truck carries several tons of goods. A student records the total mass in milligrams. Is this appropriate?", opts: ["Yes, because milligrams are very accurate.", "No, because the quantity is very large and kg or tons are required.", "Yes, because milligrams measure cargo.", "No, because milligrams are for distance."], a: "No, because the quantity is very large and kg or tons are required.", diff: "👑 BOSS BATTLE (20)", exp: "Massive cargo requires kilograms or metric tons, not milligrams."}
+                ];
+                massQs.forEach(i => add('mass', i.q, i.opts, i.a, i.diff, i.exp));
+                massQs.forEach(i => add('prac_mass', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 1: MID LANE (TIME & TEMP SENSE) ---
+                const timeQs = [
+                    {q: "A basketball game lasts 2 hours. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Sports games typically run for 1 to 3 hours."},
+                    {q: "A basketball game lasts 2 seconds. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Games cannot conclude in 2 seconds."},
+                    {q: "Classroom temperature is recorded as 28°C. Is this reasonable?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "28°C is a normal indoor room temperature in tropical climates."},
+                    {q: "Classroom temperature is recorded as 28 km. Is this reasonable?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Kilometers measure distance, not temperature."},
+                    {q: "A school day lasts 6 hours. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "School days span several hours."},
+                    {q: "What unit is most appropriate for measuring ambient classroom temperature?", opts: ["°C", "kg", "m", "s"], a: "°C", diff: "⚔️ MINION WAVE (6-10)", exp: "Degrees Celsius (°C) measures temperature."},
+                    {q: "Which unit is best for measuring the duration of a movie?", opts: ["hours", "grams", "meters", "liters"], a: "hours", diff: "⚔️ MINION WAVE (6-10)", exp: "Movies run for 1–3 hours."},
+                    {q: "Which unit is appropriate for a short sprint race time?", opts: ["seconds", "kilometers", "kilograms", "liters"], a: "seconds", diff: "⚔️ MINION WAVE (6-10)", exp: "Sprints are timed in seconds."},
+                    {q: "What unit is best for measuring boiling water heat?", opts: ["°C", "km", "kg", "mL"], a: "°C", diff: "⚔️ MINION WAVE (6-10)", exp: "Boiling point is measured in Celsius."},
+                    {q: "Which unit describes how long a student sleeps at night?", opts: ["hours", "grams", "meters", "milliliters"], a: "hours", diff: "⚔️ MINION WAVE (6-10)", exp: "Sleep duration is measured in hours."},
+                    {q: "The lunch break is recorded as lasting 30 km. Is this appropriate?", opts: ["Appropriate", "Inappropriate — time unit like minutes is required"], a: "Inappropriate — time unit like minutes is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Breaks are timed in minutes, not kilometers."},
+                    {q: "The outdoor weather temperature is recorded as 45 kg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — °C is required"], a: "Inappropriate — °C is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Weather heat is measured in degrees Celsius (°C)."},
+                    {q: "A quick eye blink is recorded as taking 2 hours. Is this appropriate?", opts: ["Appropriate", "Inappropriate — seconds or milliseconds is required"], a: "Inappropriate — seconds or milliseconds is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Blinking takes a fraction of a second."},
+                    {q: "A student measures body fever as 38 liters. Is this appropriate?", opts: ["Appropriate", "Inappropriate — °C is required"], a: "Inappropriate — °C is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Body temperature is measured in Celsius."},
+                    {q: "A science experiment duration is recorded as 15 kg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — minutes or seconds is required"], a: "Inappropriate — minutes or seconds is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Experiments are timed in minutes or seconds."},
+                    {q: "A movie starts at 2:00 PM and ends at 4:00 PM (2 hours duration). Why is this reasonable?", opts: ["Two hours is a standard feature film length.", "Two hours measures room temperature.", "Two hours measures weight.", "Movies last 2 seconds."], a: "Two hours is a standard feature film length.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Feature films typically run 1.5 to 2.5 hours."},
+                    {q: "The temperature drops from 32°C to 27°C. Why is this temperature drop sensible?", opts: ["Weather temperatures fluctuate by a few degrees throughout the day.", "It means the room gained 5 kg of mass.", "It means the room grew 5 meters taller.", "Temperature does not change."], a: "Weather temperatures fluctuate by a few degrees throughout the day.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Natural temperature variations occur in daily weather."},
+                    {q: "A student states a chemistry quiz lasted 30 kilograms. Why is this incorrect?", opts: ["Kilograms measure mass, whereas a quiz requires a time unit like minutes.", "Kilograms measure temperature.", "Kilograms measure liquid capacity.", "It is completely correct."], a: "Kilograms measure mass, whereas a quiz requires a time unit like minutes.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Quizzes are timed in minutes, not mass units."},
+                    {q: "Water boils at 100°C. Why is this measurement appropriate?", opts: ["100°C is the exact standard boiling point of pure water at sea level.", "100°C is the mass of water.", "100°C is the distance of water.", "100°C is freezing point."], a: "100°C is the exact standard boiling point of pure water at sea level.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Water boils at 100 degrees Celsius."},
+                    {q: "BOSS: Review these 4 records: I. Game = 2 hours. II. Temp = 28°C. III. Lunch = 30 km. IV. Blink = 0.3 s. Which records are inappropriate?", opts: ["I and II", "III only", "I and IV", "None"], a: "III only", diff: "👑 BOSS BATTLE (20)", exp: "Record III uses kilometers (distance) for lunch break time. That is inappropriate."}
+                ];
+                timeQs.forEach(i => add('time', i.q, i.opts, i.a, i.diff, i.exp));
+                timeQs.forEach(i => add('prac_time', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 1: ROAM LANE (VOLUME CAPACITY SENSE) ---
+                const volumeQs = [
+                    {q: "A small medicine bottle contains 10 mL. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Liquid medicines are measured in milliliters."},
+                    {q: "A small medicine bottle contains 10 L. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "10 Liters is a massive bucket of medicine, not a small bottle."},
+                    {q: "A swimming pool contains 50,000 L of water. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Pools hold thousands of Liters."},
+                    {q: "A swimming pool contains 50 mL of water. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "50 mL is just a medicine dropper full, far too small for a pool."},
+                    {q: "A drinking glass holds 250 mL of juice. Is this appropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "🟢 TRAINING WAVE (1-5)", exp: "Standard glasses hold about 250 milliliters."},
+                    {q: "Which unit is most appropriate for a swimming pool?", opts: ["mL", "L", "mg", "mm"], a: "L", diff: "⚔️ MINION WAVE (6-10)", exp: "Pools require Liters."},
+                    {q: "What unit is best for the amount of medicine in an eyedropper?", opts: ["mL", "L", "km", "kg"], a: "mL", diff: "⚔️ MINION WAVE (6-10)", exp: "Eyedroppers dispense drops measured in milliliters."},
+                    {q: "What unit is appropriate for the capacity of a water jug?", opts: ["mm", "L", "mg", "cm"], a: "L", diff: "⚔️ MINION WAVE (6-10)", exp: "Jugs hold multiple liters."},
+                    {q: "Which unit is best for a small perfume bottle?", opts: ["mL", "kg", "km", "m"], a: "mL", diff: "⚔️ MINION WAVE (6-10)", exp: "Perfume is measured in milliliters."},
+                    {q: "What unit is appropriate for a large overhead water tank?", opts: ["L", "mL", "mg", "mm"], a: "L", diff: "⚔️ MINION WAVE (6-10)", exp: "Tanks hold many Liters."},
+                    {q: "A glass of juice is recorded as containing 250 L. Is this appropriate?", opts: ["Appropriate", "Inappropriate — mL is required"], a: "Inappropriate — mL is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "A glass cannot hold 250 Liters. It's 250 mL."},
+                    {q: "An eyedropper of medicine is recorded as 5 L. Is this appropriate?", opts: ["Appropriate", "Inappropriate — mL is required"], a: "Inappropriate — mL is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Eyedroppers hold milliliters."},
+                    {q: "A swimming pool capacity is recorded as 500 mL. Is this appropriate?", opts: ["Appropriate", "Inappropriate — L is required"], a: "Inappropriate — L is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Pools require Liters."},
+                    {q: "A cooking oil bottle is recorded as 2 mg. Is this appropriate?", opts: ["Appropriate", "Inappropriate — mL or L is required"], a: "Inappropriate — mL or L is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Oil is liquid volume, measured in mL or L, not mass (mg)."},
+                    {q: "A water tank is recorded as 3 cm³. Is this appropriate?", opts: ["Appropriate", "Inappropriate — L is required"], a: "Inappropriate — L is required", diff: "🔥 ELITE BATTLE (11-15)", exp: "Tanks hold thousands of liters, not 3 cubic centimeters."},
+                    {q: "A student needs 500 mL of water for an experiment and records the amount as 500 km. Why is this inappropriate?", opts: ["km measures length/distance, whereas water volume requires milliliters (mL).", "km measures mass.", "km measures temperature.", "It is completely correct."], a: "km measures length/distance, whereas water volume requires milliliters (mL).", diff: "💀 LORD CHALLENGE (16-19)", exp: "Water is liquid capacity, not distance."},
+                    {q: "A container holds 2 L of juice. Why is Liters appropriate?", opts: ["Liters correctly measure beverage container capacity at a household scale.", "Liters measure paper thickness.", "Liters measure running speed.", "Liters measure temperature."], a: "Liters correctly measure beverage container capacity at a household scale.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Beverage jugs are appropriately measured in liters."},
+                    {q: "Eye drops are measured as 5 mL. Why is this appropriate?", opts: ["5 mL is a realistic micro-volume for eye drop application.", "5 mL is the length of a road.", "5 mL is the mass of a truck.", "5 mL is room temperature."], a: "5 mL is a realistic micro-volume for eye drop application.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Eye drops are tiny liquid amounts measured in mL."},
+                    {q: "A bathtub is recorded as holding 150 mL. Why is this an error?", opts: ["150 mL is a coffee cup size; bathtubs require hundreds of liters.", "150 mL is correct for a tub.", "Bathtubs measure distance.", "Bathtubs are measured in mg."], a: "150 mL is a coffee cup size; bathtubs require hundreds of liters.", diff: "💀 LORD CHALLENGE (16-19)", exp: "Bathtubs hold massive amounts of water (150+ Liters)."},
+                    {q: "BOSS: A swimming pool contains 50 mL of water. Is this appropriate?", opts: ["Yes, because 50 is a big number.", "No, because a swimming pool contains a large quantity and liters are more appropriate.", "Yes, because pools hold milliliters.", "No, because pools use kilometers."], a: "No, because a swimming pool contains a large quantity and liters are more appropriate.", diff: "👑 BOSS BATTLE (20)", exp: "Pools require Liters; 50 mL is just a tiny spoonful."}
+                ];
+                volumeQs.forEach(i => add('volume', i.q, i.opts, i.a, i.diff, i.exp));
+                volumeQs.forEach(i => add('prac_volume', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 1 FINAL BOSS: THE GREAT METRIC TRIAL ---
+                const bossQs = [
+                    {q: "TRIAL 1: A strand of hair is measured in kilometers. Appropriate or inappropriate?", opts: ["Appropriate", "Inappropriate"], a: "Inappropriate", diff: "👑 GREAT TRIAL", exp: "Hair is microscopic; mm or µm is appropriate."},
+                    {q: "TRIAL 2: A school bag is measured in kilograms. Appropriate or inappropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "👑 GREAT TRIAL", exp: "School bags weigh kilograms."},
+                    {q: "TRIAL 3: A glass of juice is measured in liters. Appropriate or inappropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "👑 GREAT TRIAL", exp: "Glasses or pitchers can be measured in liters (or mL)."},
+                    {q: "TRIAL 4: A classroom temperature is measured in °C. Appropriate or inappropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "👑 GREAT TRIAL", exp: "Degrees Celsius measures temperature."},
+                    {q: "TRIAL 5: The distance between two towns is measured in kilometers. Appropriate or inappropriate?", opts: ["Appropriate", "Inappropriate"], a: "Appropriate", diff: "👑 GREAT TRIAL", exp: "Inter-town distance uses kilometers."},
+                    {q: "TRIAL 6: A scientist records: Medicine = 5 kg, School bag = 3 kg, Town distance = 12 cm, Juice = 250 mL. Which measurement is inappropriate?", opts: ["Medicine = 5 kg", "Town distance = 12 cm", "School bag = 3 kg", "Juice = 250 mL"], a: "Town distance = 12 cm", diff: "👑 GREAT TRIAL", exp: "Town distance cannot be 12 cm; it requires kilometers."},
+                    {q: "TRIAL 7: Which of the following is an appropriate measurement for a newborn baby's mass?", opts: ["3 kg", "300 kg", "3 mg", "300 km"], a: "3 kg", diff: "👑 GREAT TRIAL", exp: "Babies typically weigh around 3 kilograms."},
+                    {q: "TRIAL 8: Which measurement is inappropriate for the height of a flagpole?", opts: ["10 m", "10 cm", "1000 cm", "1200 mm"], a: "10 cm", diff: "👑 GREAT TRIAL", exp: "10 cm is only the length of a small hand; flagpoles are 10 meters tall."},
+                    {q: "TRIAL 9: A runner completes a marathon. Which unit is used for the race distance?", opts: ["km", "mm", "mg", "°C"], a: "km", diff: "👑 GREAT TRIAL", exp: "Marathons span 42 kilometers."},
+                    {q: "TRIAL 10: Which is a reasonable capacity for a kitchen soup bowl?", opts: ["400 mL", "400 L", "400 kg", "400 km"], a: "400 mL", diff: "👑 GREAT TRIAL", exp: "Soup bowls hold about 400 milliliters of liquid."}
+                ];
+                const fullBoss = [...bossQs, ...bossQs];
+                fullBoss.forEach(i => add('boss', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 2: MACRO LANE (POSITIVE EXPONENTS) ---
+                const powerQs = [
+                    {q: "What is 10²?", opts: ["10", "20", "100", "1,000"], a: "100", diff: "🟢 TRAINING WAVE (1-5)", exp: "10 × 10 = 100"},
+                    {q: "What is 10³?", opts: ["100", "1,000", "10,000", "30"], a: "1,000", diff: "🟢 TRAINING WAVE (1-5)", exp: "10 × 10 × 10 = 1,000"},
+                    {q: "What is 10⁵?", opts: ["10,000", "50,000", "100,000", "1,000,000"], a: "100,000", diff: "🟢 TRAINING WAVE (1-5)", exp: "10 to the 5th power is 100,000."},
+                    {q: "Which scientific notation represents 1,000?", opts: ["1 × 10²", "1 × 10³", "1 × 10⁴", "10 × 10³"], a: "1 × 10³", diff: "🟢 TRAINING WAVE (1-5)", exp: "1,000 has 3 zeros, so 10³."},
+                    {q: "Which is the scientific notation of 5,000?", opts: ["5 × 10²", "5 × 10³", "5 × 10⁴", "50 × 10³"], a: "5 × 10³", diff: "🟢 TRAINING WAVE (1-5)", exp: "Move decimal 3 places left: 5.0 × 10³."},
+                    {q: "Which is the scientific notation of 72,000?", opts: ["7.2 × 10³", "7.2 × 10⁴", "72 × 10³", "0.72 × 10⁵"], a: "7.2 × 10⁴", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 4 places left to get 7.2."},
+                    {q: "Express 300,000 in scientific notation.", opts: ["3 × 10⁴", "3 × 10⁵", "30 × 10⁴", "0.3 × 10⁶"], a: "3 × 10⁵", diff: "⚔️ MINION WAVE (6-10)", exp: "300,000 = 3 × 10⁵."},
+                    {q: "Express 4,500,000 in scientific notation.", opts: ["4.5 × 10⁵", "4.5 × 10⁶", "45 × 10⁵", "0.45 × 10⁷"], a: "4.5 × 10⁶", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 6 places left: 4.5 × 10⁶."},
+                    {q: "Which is a correctly written scientific notation?", opts: ["45 × 10³", "0.5 × 10⁴", "5 × 10⁴", "500 × 10²"], a: "5 × 10⁴", diff: "⚔️ MINION WAVE (6-10)", exp: "The coefficient must be between 1 and 10."},
+                    {q: "What is 80,000 expressed in scientific notation?", opts: ["8 × 10³", "8 × 10⁴", "80 × 10³", "0.8 × 10⁵"], a: "8 × 10⁴", diff: "⚔️ MINION WAVE (6-10)", exp: "80,000 = 8 × 10⁴."},
+                    {q: "What does 3.2 × 10⁴ equal in standard form?", opts: ["320", "3,200", "32,000", "320,000"], a: "32,000", diff: "🔥 ELITE BATTLE (11-15)", exp: "Move decimal 4 places right: 32,000."},
+                    {q: "What does 6.5 × 10⁵ equal in standard form?", opts: ["65,000", "650,000", "6,500", "6,500,000"], a: "650,000", diff: "🔥 ELITE BATTLE (11-15)", exp: "Move decimal 5 places right: 650,000."},
+                    {q: "What does 8 × 10⁶ equal in standard form?", opts: ["80,000", "800,000", "8,000,000", "80,000,000"], a: "8,000,000", diff: "🔥 ELITE BATTLE (11-15)", exp: "Move decimal 6 places right: 8,000,000."},
+                    {q: "What does 1.2 × 10³ equal?", opts: ["120", "1,200", "12,000", "12"], a: "1,200", diff: "🔥 ELITE BATTLE (11-15)", exp: "1.2 × 1,000 = 1,200."},
+                    {q: "What does 9.5 × 10⁴ equal?", opts: ["9,500", "95,000", "950,000", "95"], a: "95,000", diff: "🔥 ELITE BATTLE (11-15)", exp: "9.5 × 10,000 = 95,000."},
+                    {q: "A city has a population of 2,500,000. Express it in scientific notation.", opts: ["2.5 × 10⁵", "2.5 × 10⁶", "25 × 10⁵", "0.25 × 10⁷"], a: "2.5 × 10⁶", diff: "💀 LORD CHALLENGE (16-19)", exp: "Move decimal 6 places left: 2.5 × 10⁶."},
+                    {q: "A distance is 150,000 m. Express it in scientific notation.", opts: ["1.5 × 10⁴", "1.5 × 10⁵", "15 × 10⁴", "0.15 × 10⁶"], a: "1.5 × 10⁵", diff: "💀 LORD CHALLENGE (16-19)", exp: "150,000 = 1.5 × 10⁵."},
+                    {q: "A laboratory records 4,800,000 cells. Express this in scientific notation.", opts: ["4.8 × 10⁵", "4.8 × 10⁶", "48 × 10⁵", "0.48 × 10⁷"], a: "4.8 × 10⁶", diff: "💀 LORD CHALLENGE (16-19)", exp: "4,800,000 = 4.8 × 10⁶."},
+                    {q: "A country produces 3,200,000 tons of steel. Express in scientific notation.", opts: ["3.2 × 10⁴", "3.2 × 10⁵", "3.2 × 10⁶", "32 × 10⁵"], a: "3.2 × 10⁶", diff: "💀 LORD CHALLENGE (16-19)", exp: "3,200,000 = 3.2 × 10⁶."},
+                    {q: "BOSS: A scientific measurement is 45,000,000 m. What is its scientific notation?", opts: ["4.5 × 10⁶", "4.5 × 10⁷", "45 × 10⁶", "0.45 × 10⁸"], a: "4.5 × 10⁷", diff: "👑 BOSS BATTLE (20)", exp: "Move decimal 7 places left: 4.5 × 10⁷."}
+                ];
+                powerQs.forEach(i => add('power', i.q, i.opts, i.a, i.diff, i.exp));
+                powerQs.forEach(i => add('power_prac', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 2: MICRO LANE (NEGATIVE EXPONENTS) ---
+                const precisionQs = [
+                    {q: "What is 10⁻¹?", opts: ["10", "1", "0.1", "0.01"], a: "0.1", diff: "🟢 TRAINING WAVE (1-5)", exp: "10⁻¹ = 1 / 10 = 0.1"},
+                    {q: "What is 10⁻²?", opts: ["0.1", "0.01", "0.001", "100"], a: "0.01", diff: "🟢 TRAINING WAVE (1-5)", exp: "10⁻² = 1 / 100 = 0.01"},
+                    {q: "What is 10⁻³?", opts: ["0.1", "0.01", "0.001", "1,000"], a: "0.001", diff: "🟢 TRAINING WAVE (1-5)", exp: "10⁻³ = 1 / 1,000 = 0.001"},
+                    {q: "Which is the scientific notation of 0.1?", opts: ["1 × 10⁻¹", "1 × 10¹", "10 × 10⁻²", "0.1 × 10⁰"], a: "1 × 10⁻¹", diff: "🟢 TRAINING WAVE (1-5)", exp: "0.1 = 1 × 10⁻¹."},
+                    {q: "Which is the scientific notation of 0.01?", opts: ["1 × 10⁻¹", "1 × 10⁻²", "1 × 10²", "10 × 10⁻²"], a: "1 × 10⁻²", diff: "🟢 TRAINING WAVE (1-5)", exp: "0.01 = 1 × 10⁻²."},
+                    {q: "Express 0.005 in scientific notation.", opts: ["5 × 10⁻²", "5 × 10⁻³", "5 × 10³", "0.5 × 10⁻²"], a: "5 × 10⁻³", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 3 places right: 5 × 10⁻³."},
+                    {q: "Express 0.0008 in scientific notation.", opts: ["8 × 10⁻²", "8 × 10⁻³", "8 × 10⁻⁴", "8 × 10⁴"], a: "8 × 10⁻⁴", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 4 places right: 8 × 10⁻⁴."},
+                    {q: "Express 0.00004 in scientific notation.", opts: ["4 × 10⁻³", "4 × 10⁻⁴", "4 × 10⁻⁵", "4 × 10⁵"], a: "4 × 10⁻⁵", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 5 places right: 4 × 10⁻⁵."},
+                    {q: "What does 3 × 10⁻² equal in decimal form?", opts: ["0.3", "0.03", "0.003", "300"], a: "0.03", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 2 places left: 0.03."},
+                    {q: "What does 7 × 10⁻³ equal in decimal form?", opts: ["0.7", "0.07", "0.007", "7,000"], a: "0.007", diff: "⚔️ MINION WAVE (6-10)", exp: "Move decimal 3 places left: 0.007."},
+                    {q: "What does 2.5 × 10⁻⁴ equal in decimal form?", opts: ["0.025", "0.0025", "0.00025", "0.000025"], a: "0.00025", diff: "🔥 ELITE BATTLE (11-15)", exp: "Move decimal 4 places left: 0.00025."},
+                    {q: "A microorganism is 0.000006 m long. Express this in scientific notation.", opts: ["6 × 10⁻⁴", "6 × 10⁻⁵", "6 × 10⁻⁶", "6 × 10⁶"], a: "6 × 10⁻⁶", diff: "🔥 ELITE BATTLE (11-15)", exp: "Move decimal 6 places right: 6 × 10⁻⁶ m."},
+                    {q: "A particle has a mass of 0.0003 g. What is its scientific notation?", opts: ["3 × 10⁻²", "3 × 10⁻³", "3 × 10⁻⁴", "3 × 10⁴"], a: "3 × 10⁻⁴", diff: "🔥 ELITE BATTLE (11-15)", exp: "0.0003 = 3 × 10⁻⁴ g."},
+                    {q: "Which number is smaller?", opts: ["5 × 10⁻²", "5 × 10⁻³", "5 × 10⁻¹", "5 × 10⁰"], a: "5 × 10⁻³", diff: "🔥 ELITE BATTLE (11-15)", exp: "10⁻³ is smaller than 10⁻¹ or 10⁻²."},
+                    {q: "Which exponent represents a very small quantity?", opts: ["6", "3", "0", "-4"], a: "-4", diff: "🔥 ELITE BATTLE (11-15)", exp: "Negative exponents indicate values less than 1."},
+                    {q: "A cell measures 0.00002 m. Which is its scientific notation?", opts: ["2 × 10⁻³", "2 × 10⁻⁴", "2 × 10⁻⁵", "2 × 10⁵"], a: "2 × 10⁻⁵", diff: "💀 LORD CHALLENGE (16-19)", exp: "0.00002 = 2 × 10⁻⁵ m."},
+                    {q: "A chemical sample has a mass of 0.00075 g. Express it in scientific notation.", opts: ["7.5 × 10⁻³", "7.5 × 10⁻⁴", "7.5 × 10⁻⁵", "7.5 × 10⁴"], a: "7.5 × 10⁻⁴", diff: "💀 LORD CHALLENGE (16-19)", exp: "0.00075 = 7.5 × 10⁻⁴ g."},
+                    {q: "A very small measurement is 9 × 10⁻⁵ m. What is its decimal form?", opts: ["0.00009", "0.0009", "0.009", "0.09"], a: "0.00009", diff: "💀 LORD CHALLENGE (16-19)", exp: "Move decimal 5 places left: 0.00009."},
+                    {q: "Which correctly represents 0.0000004 in scientific notation?", opts: ["4 × 10⁻⁵", "4 × 10⁻⁶", "4 × 10⁻⁷", "4 × 10⁷"], a: "4 × 10⁻⁷", diff: "💀 LORD CHALLENGE (16-19)", exp: "Move decimal 7 places right: 4 × 10⁻⁷."},
+                    {q: "BOSS: A bacterium is approximately 0.0000035 m long. Express its length in scientific notation.", opts: ["3.5 × 10⁻⁴", "3.5 × 10⁻⁵", "3.5 × 10⁻⁶", "3.5 × 10⁶"], a: "3.5 × 10⁻⁶", diff: "👑 BOSS BATTLE (20)", exp: "Move decimal 6 places right: 3.5 × 10⁻⁶ m."}
+                ];
+                precisionQs.forEach(i => add('precision', i.q, i.opts, i.a, i.diff, i.exp));
+                precisionQs.forEach(i => add('precision_prac', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- SAGA 2 FINAL BOSS: SCIENTIFIC NOTATION WAR ---
+                const sciBoss = [
+                    {q: "SCI WAR 1: Express 50,000 in scientific notation.", opts: ["5 × 10³", "5 × 10⁴", "50 × 10³", "5 × 10⁵"], a: "5 × 10⁴", diff: "👑 SCI WAR", exp: "50,000 = 5 × 10⁴."},
+                    {q: "SCI WAR 2: Express 0.0004 in scientific notation.", opts: ["4 × 10⁻³", "4 × 10⁻⁴", "4 × 10⁻⁵", "40 × 10⁻⁵"], a: "4 × 10⁻⁴", diff: "👑 SCI WAR", exp: "0.0004 = 4 × 10⁻⁴."},
+                    {q: "SCI WAR 3: What is 3.5 × 10³ in standard form?", opts: ["350", "3,500", "35,000", "35"], a: "3,500", diff: "👑 SCI WAR", exp: "3.5 × 1,000 = 3,500."},
+                    {q: "SCI WAR 4: What is 2.1 × 10⁻³ in decimal form?", opts: ["0.21", "0.021", "0.0021", "0.00021"], a: "0.0021", diff: "👑 SCI WAR", exp: "Move decimal 3 places left: 0.0021."},
+                    {q: "SCI WAR 5: A planet is 150,000,000 km from a star. Express in scientific notation.", opts: ["1.5 × 10⁷", "1.5 × 10⁸", "15 × 10⁷", "0.15 × 10⁹"], a: "1.5 × 10⁸", diff: "👑 SCI WAR", exp: "150,000,000 = 1.5 × 10⁸."},
+                    {q: "SCI WAR 6: A virus is 0.00000012 m wide. Express in scientific notation.", opts: ["1.2 × 10⁻⁶", "1.2 × 10⁻⁷", "1.2 × 10⁻⁸", "12 × 10⁻⁸"], a: "1.2 × 10⁻⁷", diff: "👑 SCI WAR", exp: "0.00000012 = 1.2 × 10⁻⁷."},
+                    {q: "SCI WAR 7: Which of the following numbers is the greatest?", opts: ["4.5 × 10⁶", "8.2 × 10⁵", "1.1 × 10⁷", "9.9 × 10⁵"], a: "1.1 × 10⁷", diff: "👑 SCI WAR", exp: "1.1 × 10⁷ (11,000,000) is the largest value."},
+                    {q: "SCI WAR 8: Which of the following numbers is the smallest?", opts: ["3.2 × 10⁻⁴", "1.5 × 10⁻⁶", "8.0 × 10⁻⁵", "5.0 × 10⁻⁴"], a: "1.5 × 10⁻⁶", diff: "👑 SCI WAR", exp: "10⁻⁶ is smaller than 10⁻⁴ or 10⁻⁵."},
+                    {q: "SCI WAR 9: A galaxy contains 400,000,000,000 stars (4 × 10¹¹). What is the exponent?", opts: ["9", "10", "11", "12"], a: "11", diff: "👑 SCI WAR", exp: "400 billion has 11 place values after the first digit: 4 × 10¹¹."},
+                    {q: "SCI WAR 10: A gold atom is about 0.0000000003 m wide (3 × 10⁻¹⁰). Is the exponent positive or negative?", opts: ["Positive", "Negative", "Zero", "Undefined"], a: "Negative", diff: "👑 SCI WAR", exp: "Decimals less than 1 have negative exponents."}
+                ];
+                const fullSciBoss = [...sciBoss, ...sciBoss];
+                fullSciBoss.forEach(i => add('sciLord', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // --- ULTIMATE BATTLE (LO1 + LO2 + LO3 COMBINED) ---
+                const ultimate = [
+                    {q: "ULTIMATE 1: A road is 25,000 m long. Is this measurement reasonable and what is its scientific notation?", opts: ["Reasonable; 2.5 × 10⁴ m", "Unreasonable; 2.5 × 10³ m", "Reasonable; 25 × 10³ m", "Unreasonable; 0.25 × 10⁶ m"], a: "Reasonable; 2.5 × 10⁴ m", diff: "🏆 ULTIMATE", exp: "25,000 is reasonable and equals 2.5 × 10⁴ in scientific notation."},
+                    {q: "ULTIMATE 2: A microorganism has a length of 0.000004 m. Express it in scientific notation.", opts: ["4 × 10⁻⁵ m", "4 × 10⁻⁶ m", "4 × 10⁻⁷ m", "40 × 10⁻⁶ m"], a: "4 × 10⁻⁶ m", diff: "🏆 ULTIMATE", exp: "0.000004 = 4 × 10⁻⁶ m."},
+                    {q: "ULTIMATE 3: A student records: Bacterium = 5 km, School bag = 4 kg, Juice = 250 mL, Town distance = 8 cm. Identify the inappropriate measurements.", opts: ["Bacterium = 5 km and Town distance = 8 cm", "School bag = 4 kg only", "Juice = 250 mL only", "All are appropriate"], a: "Bacterium = 5 km and Town distance = 8 cm", diff: "🏆 ULTIMATE", exp: "Bacteria cannot be 5 km (requires µm/nm), and towns cannot be 8 cm apart (requires km)."},
+                    {q: "ULTIMATE 4: Convert 3,500,000 g into scientific notation in kilograms (3,500 kg).", opts: ["3.5 × 10² kg", "3.5 × 10³ kg", "3.5 × 10⁴ kg", "35 × 10² kg"], a: "3.5 × 10³ kg", diff: "🏆 ULTIMATE", exp: "3,500 kg = 3.5 × 10³ kg."},
+                    {q: "ULTIMATE 5: Why is scientific notation exceptionally useful in scientific measurements?", opts: ["It makes writing extremely large or tiny numbers concise and prevents counting zero errors.", "It converts units automatically into meters.", "It measures liquid capacity accurately.", "It eliminates the need for metric units."], a: "It makes writing extremely large or tiny numbers concise and prevents counting zero errors.", diff: "🏆 ULTIMATE", exp: "Scientific notation simplifies arithmetic and recording of extreme magnitudes."},
+                    {q: "ULTIMATE 6: A beaker holds 2 L of water. Express the volume in milliliters in scientific notation.", opts: ["2 × 10² mL", "2 × 10³ mL", "20 × 10² mL", "0.2 × 10⁴ mL"], a: "2 × 10³ mL", diff: "🏆 ULTIMATE", exp: "2 L = 2,000 mL = 2 × 10³ mL."},
+                    {q: "ULTIMATE 7: The speed of light is approximately 300,000,000 m/s. What is this in scientific notation?", opts: ["3 × 10⁷ m/s", "3 × 10⁸ m/s", "30 × 10⁷ m/s", "0.3 × 10⁹ m/s"], a: "3 × 10⁸ m/s", diff: "🏆 ULTIMATE", exp: "300,000,000 = 3 × 10⁸ m/s."},
+                    {q: "ULTIMATE 8: A nanometer is 0.000000001 m (10⁻⁹ m). Which quantity does it measure?", opts: ["Extremely small objects (atoms/molecules)", "Mass of a truck", "Distance between planets", "Room temperature"], a: "Extremely small objects (atoms/molecules)", diff: "🏆 ULTIMATE", exp: "Nanometers measure sub-microscopic dimensions."},
+                    {q: "ULTIMATE 9: A student states that a classroom is 15 km wide. Evaluate this measurement.", opts: ["Appropriate for a huge facility", "Inappropriate; classrooms are room-scale, requiring meters (m)", "Appropriate because classrooms are very large", "Inappropriate because classrooms use milligrams"], a: "Inappropriate; classrooms are room-scale, requiring meters (m)", diff: "🏆 ULTIMATE", exp: "Classrooms measure a few meters wide, not kilometers."},
+                    {q: "ULTIMATE 10: Which of the following correctly combines LO1, LO2, and LO3?", opts: ["Recognizing an improper unit, correcting it, and representing extreme values in scientific notation to solve real problems", "Only memorizing conversion formulas without context", "Estimating temperatures in kilograms", "Writing random exponents"], a: "Recognizing an improper unit, correcting it, and representing extreme values in scientific notation to solve real problems", diff: "🏆 ULTIMATE", exp: "The ultimate objective integrates measurement sense, scientific notation, and problem-solving."}
+                ];
+                const fullUltimate = [...ultimate, ...ultimate];
+                fullUltimate.forEach(i => add('ultimate', i.q, i.opts, i.a, i.diff, i.exp));
+
+                // Classic Practice Banks
+                this.qBank.prac_length = [...this.qBank.length.slice(0,10)];
+                this.qBank.prac_mass = [...this.qBank.mass.slice(0,10)];
+                this.qBank.prac_time = [...this.qBank.time.slice(0,10)];
+                this.qBank.prac_volume = [...this.qBank.volume.slice(0,10)];
+            },
+
+            init: function() {
+                this.initQ();
+                const d = localStorage.getItem('ml_data_hero');
+                if(d) { try{ const s=JSON.parse(d); this.state.p={...this.state.p, ...s.p}; this.state.prog={...this.state.prog, ...s.prog}; this.state.sciProg={...this.state.sciProg, ...s.sciProg}; this.state.ach={...this.state.ach, ...s.ach}; this.state.streak={...this.state.streak, ...s.streak}; }catch(e){ console.error("Data parse error", e); } }
+                
+                if(this.state.p.lordVictories === undefined) this.state.p.lordVictories = 0;
+                if(!this.state.p.unlockedEmblems) this.state.p.unlockedEmblems = ['None'];
+                if(!this.state.p.equippedEmblem) this.state.p.equippedEmblem = 'None';
+                if(this.state.streak.missionDone === undefined) this.state.streak.missionDone = false;
+
+                const today = new Date().toDateString();
+                if(this.state.streak.date !== today) {
+                    if(this.state.streak.date) this.state.streak.days++;
+                    this.state.streak.date = today;
+                    this.state.streak.missionDone = false;
+                    this.state.streak.claimed = false;
+                    this.save();
+                }
+                
+                if(this.state.p.name === '') {
+                    this.ui.showScreen('screen-splash');
+                } else { 
+                    this.profile.update(); 
+                    this.ui.showScreen('screen-dashboard'); 
+                }
+                
+                document.body.className = 'bg-theme-' + this.state.p.bg;
+                
+                document.getElementById('world-measurement').classList.add('hidden');
+                document.getElementById('world-sci').classList.add('hidden');
+            },
+            save: function() { localStorage.setItem('ml_data_hero', JSON.stringify(this.state)); },
+
+            game: {
+                s: { mode:'', qs:[], idx:0, sco:0, combo:0, hearts:3, bossHp:20, shield:false, tStart:0, fTime:999, miss:[] },
+                
+                startPreGame: function(m) {
+                    app.audio.click();
+                    document.getElementById('trans-badge-container').innerHTML = app.ui.getBadge(app.ranks[app.state.p.rankIdx].n, 80);
+                    document.getElementById('trans-title').innerText = "SUMMONING BATTLEFIELD...";
+                    document.getElementById('transition-overlay').classList.add('active');
+                    
+                    setTimeout(() => {
+                        document.getElementById('transition-overlay').classList.remove('active');
+                        this.s = { mode:m, qs:[...app.qBank[m]].sort(()=>Math.random()-0.5).slice(0,20), idx:0, sco:0, combo:0, maxCombo:0, hearts:3, bossHp:20, shield:false, tStart:Date.now(), fTime:999, miss:[] };
+                        app.ui.showScreen('screen-game');
+                        
+                        document.getElementById('battle-lane-title').innerText = m.toUpperCase() + " LANE";
+                        document.getElementById('g-tot').innerText = this.s.qs.length;
+                        
+                        this.renderQ();
+                    }, 1000);
+                },
+                
+                startPractice: function() {
+                    app.audio.click(); app.ui.hide('practice-modal');
+                    const t = document.getElementById('prac-topic').value;
+                    const c = parseInt(document.getElementById('prac-count').value);
+                    
+                    if (!app.qBank[t] || app.qBank[t].length === 0) {
+                        alert("Training data missing for this sector! Please try another mode.");
+                        return;
+                    }
+                    
+                    this.s = { mode:'prac', qs:[...app.qBank[t]].sort(()=>Math.random()-0.5).slice(0,c), idx:0, sco:0, combo:0, maxCombo:0, hearts:99, bossHp:99, miss:[] };
+                    document.getElementById('battle-lane-title').innerText = "CLASSIC TRAINING";
+                    app.ui.showScreen('screen-game'); this.renderQ();
+                },
+                
+                startQuiz: function() {
+                    app.audio.click(); app.ui.hide('quiz-modal');
+                    const t = document.getElementById('qz-topic').value;
+                    const c = parseInt(document.getElementById('qz-count').value);
+                    this.s = { mode:'quiz', qs:[...app.qBank[t]].sort(()=>Math.random()-0.5).slice(0,c), idx:0, sco:0, combo:0, maxCombo:0, hearts:3, bossHp:20, miss:[] };
+                    document.getElementById('battle-lane-title').innerText = "RANKED BATTLE";
+                    app.ui.showScreen('screen-game'); this.renderQ();
+                },
+                
+                renderQ: function() {
+                    if(this.s.idx >= this.s.qs.length || this.s.hearts <= 0 || this.s.bossHp <= 0) { this.end(); return; }
+                    const q = this.s.qs[this.s.idx];
+                    document.getElementById('g-cur').innerText = this.s.idx+1;
+                    document.getElementById('q-text').innerText = q.q;
+                    
+                    // MOBA Battle Progression Wave System
+                    let waveName = q.diff;
+                    const qNum = this.s.idx + 1;
+                    if(qNum <= 5) waveName = "🟢 TRAINING WAVE (1-5)";
+                    else if(qNum <= 10) waveName = "⚔️ MINION WAVE (6-10)";
+                    else if(qNum <= 15) waveName = "🔥 ELITE BATTLE (11-15)";
+                    else if(qNum <= 19) waveName = "💀 LORD CHALLENGE (16-19)";
+                    else waveName = "👑 BOSS BATTLE (20)";
+                    
+                    document.getElementById('q-diff').innerText = waveName;
+                    document.getElementById('game-subtitle').innerText = waveName;
+                    
+                    let comboText = "🔥 KILL STREAK: 0";
+                    if(this.s.combo >= 10) comboText = "🔥 GODLIKE! (" + this.s.combo + ")";
+                    else if(this.s.combo >= 8) comboText = "🔥 UNSTOPPABLE! (" + this.s.combo + ")";
+                    else if(this.s.combo >= 5) comboText = "🔥 KILLING SPREE! (" + this.s.combo + ")";
+                    else if(this.s.combo >= 3) comboText = "🔥 TRIPLE KILL! (" + this.s.combo + ")";
+                    else if(this.s.combo >= 2) comboText = "🔥 DOUBLE KILL! (" + this.s.combo + ")";
+                    else if(this.s.combo === 1) comboText = "🔥 FIRST BLOOD! (1)";
+                    
+                    document.getElementById('combo-txt').innerText = comboText;
+                    document.getElementById('shield-txt').innerText = this.s.shield ? '🛡️ SHIELD ON' : '🛡️ SHIELD OFF';
+                    
+                    // Update Two-Base MOBA Health UI
+                    const totQ = this.s.qs.length;
+                    const allyHpPct = Math.max(0, Math.round(((totQ - this.s.idx) / totQ) * 100));
+                    document.getElementById('ally-hp-text').innerText = allyHpPct + '%';
+                    document.getElementById('ally-hp-bar').style.width = allyHpPct + '%';
+                    
+                    const enemyHpPct = Math.max(0, Math.round((this.s.bossHp / 20) * 100));
+                    document.getElementById('enemy-hp-text').innerText = Math.max(0, this.s.bossHp) + '/20';
+                    document.getElementById('enemy-hp-bar').style.width = enemyHpPct + '%';
+
+                    const opts = [...q.opts].sort(()=>Math.random()-0.5);
+                    this.s.curOpts = opts;
+                    const letters = ['A','B','C','D'];
+                    document.getElementById('q-opts').innerHTML = opts.map((o, i) => `<button class="opt-btn" onclick="app.game.ans(this, ${i})"><div style="font-size:1.2rem; color:var(--primary); margin-bottom:4px; font-weight:900;">⚔️ CHOICE ${letters[i]}</div> ${o}</button>`).join('');
+                },
+                
+                ans: function(btn, optIdx) {
+                    const q = this.s.qs[this.s.idx];
+                    const sel = this.s.curOpts[optIdx];
+                    const cor = q.a;
+                    const exp = q.exp;
+                    
+                    const t = (Date.now() - this.s.tStart)/1000;
+                    if(t < this.s.fTime) this.s.fTime = t;
+                    
+                    document.querySelectorAll('.opt-btn').forEach(b => b.classList.add('disabled'));
+                    const isCor = String(sel).trim() === String(cor).trim();
+                    
+                    if(isCor) {
+                        this.s.sco++; this.s.combo++;
+                        if (this.s.combo > this.s.maxCombo) this.s.maxCombo = this.s.combo;
+                        btn.classList.add('correct');
+                        app.audio.correct();
+                        if(this.s.combo===5) this.s.shield = true;
+                        this.s.bossHp -= (this.s.combo>=3?2:1);
+                        
+                        let msg = "🎯 CRITICAL HIT!";
+                        if(this.s.combo >= 10) msg = "🔥 GODLIKE!";
+                        else if(this.s.combo >= 8) msg = "🔥 UNSTOPPABLE!";
+                        else if(this.s.combo >= 5) msg = "🔥 KILLING SPREE!";
+                        else if(this.s.combo >= 3) msg = "🔥 TRIPLE KILL!";
+                        else if(this.s.combo >= 2) msg = "🔥 DOUBLE KILL!";
+                        else if(this.s.combo === 1) msg = "🔥 FIRST BLOOD!";
+                        
+                        this.showFeed(true, msg, exp);
+                    } else {
+                        this.s.combo = 0; btn.classList.add('wrong');
+                        document.querySelectorAll('.opt-btn').forEach(b => { if(b.innerHTML.includes(cor)) b.classList.add('correct'); });
+                        this.s.miss.push({q:this.s.qs[this.s.idx].q, u:sel, c:cor, e:exp});
+                        
+                        if(this.s.shield) { this.s.shield=false; this.showFeed(false, "🛡️ SHIELD SAVED BASE HP!", exp); app.audio.wrong(); }
+                        else {
+                            this.s.hearts--;
+                            app.audio.wrong();
+                            this.showFeed(false, "💥 TAKEN DAMAGE!", exp);
+                        }
+                    }
+                    
+                    app.state.p.qTot++; if(isCor) app.state.p.qCor++; app.save();
+                },
+                
+                showFeed: function(isCor, tit, msg) {
+                    document.getElementById('feed-box').className = 'feedback-box ' + (isCor?'feed-correct':'feed-wrong');
+                    document.getElementById('feed-title').innerText = tit;
+                    document.getElementById('feed-title').style.color = isCor ? 'var(--success)' : 'var(--danger)';
+                    
+                    if(isCor) {
+                        document.getElementById('feed-msg').innerHTML = `<div style="color:var(--gold); font-weight:bold; font-size:1.6rem; margin-bottom:12px;">+10 Battle EXP | +5 Battle Gold</div><div style="background:rgba(0,230,118,0.15); padding:16px; border-radius:14px; border:1px solid var(--success); text-align:left;"><b>📜 HERO TIP:</b><br><span style="color:#fff;">${msg}</span></div>`;
+                        document.getElementById('feed-btn').innerText = "CONTINUE BATTLE ➡️";
+                    } else {
+                        document.getElementById('feed-msg').innerHTML = `<div style="color:var(--danger); font-weight:bold; font-size:1.6rem; margin-bottom:12px;">Enemy counterattack!</div><div style="background:rgba(255,23,68,0.15); padding:16px; border-radius:14px; border:1px solid var(--danger); text-align:left;"><b>📜 HERO TIP:</b><br><span style="color:#fff;">${msg}</span></div>`;
+                        document.getElementById('feed-btn').innerText = "RETRY ATTACK ➡️";
+                    }
+                    
+                    document.getElementById('feedback-modal').classList.remove('hidden');
+                },
+                
+                nextQ: function() { document.getElementById('feedback-modal').classList.add('hidden'); this.s.tStart=Date.now(); this.s.idx++; this.renderQ(); },
+                prevQ: function() { if(this.s.idx>0){ this.s.idx--; this.renderQ(); } },
+                retreat: function() { app.ui.show('confirm-modal'); },
+                confirmRetreat: function() { 
+                    app.ui.hide('confirm-modal'); 
+                    this.s.surrendered = true;
+                    this.end(); 
+                },
+                
+                end: function() {
+                    const isSurrendered = this.s.surrendered;
+                    const acc = isSurrendered ? 0 : (this.s.qs.length>0 ? Math.round((this.s.sco/this.s.qs.length)*100) : 0);
+                    document.getElementById('res-score').innerText = `${this.s.sco}/${this.s.qs.length}`;
+                    document.getElementById('res-acc').innerText = acc+'%';
+                    document.getElementById('res-hit').innerText = this.s.sco;
+                    document.getElementById('res-miss').innerText = isSurrendered ? 0 : (this.s.qs.length - this.s.sco);
+                    document.getElementById('res-combo').innerText = this.s.maxCombo || this.s.combo;
+                    document.getElementById('res-speed').innerText = acc + '%';
+                    
+                    let exp = isSurrendered ? 0 : (this.s.sco * 10);
+                    if(!isSurrendered && acc===100) exp+=50;
+                    if(!isSurrendered && this.s.bossHp<=0) {
+                        exp+=100;
+                        app.state.p.lordVictories++;
+                    }
+                    
+                    let bonusGold = 0;
+                    const emb = app.state.p.equippedEmblem;
+                    if(!isSurrendered) {
+                        if(emb === 'Measurement Emblem' && !['power','precision','sciLord','ultimate'].includes(this.s.mode)) exp = Math.floor(exp * 1.15);
+                        if(emb === 'Exponent Emblem' && ['power','precision','sciLord','ultimate'].includes(this.s.mode)) exp = Math.floor(exp * 1.15);
+                        if(emb === 'Accuracy Emblem' && acc >= 90) exp += 50;
+                        if(emb === 'Streak Emblem') bonusGold = this.s.combo * 2;
+                    }
+                    
+                    if(isSurrendered) {
+                        document.getElementById('res-title').innerText = "🏳️ MATCH SURRENDERED";
+                        document.getElementById('res-title').style.color = "var(--danger)";
+                        document.getElementById('res-subtitle').innerText = "YOU FORFEITED THE BATTLE";
+                    } else if(acc < 60 || this.s.hearts <= 0) {
+                        document.getElementById('res-title').innerText = "💀 DEFEAT";
+                        document.getElementById('res-title').style.color = "var(--danger)";
+                        document.getElementById('res-subtitle').innerText = "YOUR BASE HAS FALLEN";
+                    } else {
+                        document.getElementById('res-title').innerText = "🏆 VICTORY!";
+                        document.getElementById('res-title').style.color = "var(--gold)";
+                        document.getElementById('res-subtitle').innerText = "ENEMY BASE DESTROYED";
+                    }
+
+                    if(!isSurrendered && this.s.mode !== 'prac') {
+                        app.state.streak.missionDone = true;
+                    }
+
+                    if(!isSurrendered && this.s.mode !== 'prac' && this.s.mode !== 'quiz') {
+                        app.state.p.exp += exp;
+                        app.state.p.coins += (this.s.sco * 5) + bonusGold;
+                        
+                        if(['power','precision','sciLord','ultimate'].includes(this.s.mode)) {
+                            if(acc > app.state.sciProg[this.s.mode]) app.state.sciProg[this.s.mode] = acc;
+                        } else if(app.state.prog[this.s.mode] !== undefined) {
+                            if(acc > app.state.prog[this.s.mode]) app.state.prog[this.s.mode] = acc;
+                        }
+                        
+                        if (!app.state.ach.firstVictory) app.profile.queueAch('firstVictory', '🏅 FIRST VICTORY', 'Completed your first battle!', 50, 20, '🏅');
+                        if (acc >= 90 && !app.state.ach.sharpShooter) app.profile.queueAch('sharpShooter', '🎯 SHARP SHOOTER', 'Scored 90% or higher in a Ranked Battle.', 50, 20, '🎯');
+                        if ((this.s.maxCombo || this.s.combo) >= 10 && !app.state.ach.comboMaster) app.profile.queueAch('comboMaster', '🔥 COMBO MASTER', 'Reached a 10-answer streak.', 50, 20, '🔥');
+                        if (app.state.prog.length === 100 && !app.state.ach.rulerMaster) app.profile.queueAch('rulerMaster', '📏 RULER MASTER', 'Reached 100% Length Mastery.', 100, 50, '📏');
+                        if (this.s.bossHp <= 0 && !app.state.ach.lordSlayer) app.profile.queueAch('lordSlayer', '👑 LORD SLAYER', 'Defeated a Lord in battle.', 150, 100, '👑');
+                        
+                        const sciMast = Math.round((app.state.sciProg.power + app.state.sciProg.precision + app.state.sciProg.sciLord + app.state.sciProg.ultimate) / 4);
+                        if (sciMast === 100 && !app.state.ach.scienceSage) app.profile.queueAch('scienceSage', '🔬 SCIENCE SAGE', 'Mastered the Scientific Notation Citadel!', 200, 100, '🔬');
+                    }
+                    
+                    document.getElementById('res-exp').innerText = '+'+exp;
+                    
+                    if(!isSurrendered && this.s.miss.length > 0) {
+                        document.getElementById('wrong-review').classList.remove('hidden');
+                        document.getElementById('wrong-list').innerHTML = this.s.miss.map(m=>`<div class="mb-1 border-bottom" style="padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1);"><b>⚔️ ${m.q}</b><br><span class="text-danger">Damage Taken: ${m.u}</span> | <span class="text-success">Critical Strike: ${m.c}</span><br><small class="text-muted">📜 BATTLE TIP: ${m.e}</small></div>`).join('');
+                    } else { document.getElementById('wrong-review').classList.add('hidden'); }
+                    
+                    app.profile.checkRank();
+                    app.profile.update();
+                    app.audio.win();
+                    app.ui.showScreen('screen-results');
+                    setTimeout(() => app.profile.showNextAch(), 1000);
+                },
+                
+                retryMissed: function() {
+                    if(this.s.miss.length===0)return;
+                    let bankName = this.s.mode;
+                    if(this.s.mode === 'prac' || this.s.mode === 'quiz') bankName = 'prac_length'; 
+                    this.s.qs = this.s.miss.map(m=>{
+                        const orig=app.qBank[bankName]?app.qBank[bankName].find(q=>q.q===m.q):null; 
+                        return orig || {q:m.q, opts:[m.u, m.c, "Distractor", "Decoy"], a:m.c, diff:"RETRY", exp:m.e};
+                    });
+                    this.s.idx=0; this.s.sco=0; this.s.miss=[]; this.s.combo=0; this.s.maxCombo=0;
+                    document.getElementById('g-tot').innerText = this.s.qs.length;
+                    app.ui.showScreen('screen-game'); this.renderQ();
+                },
+                closeRankUp: function() { app.ui.hide('rankup-overlay'); }
+            },
+
+            ui: {
+                showScreen: function(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); if(id==='screen-splash'||id==='screen-login'||id==='screen-game'||id==='screen-results') document.getElementById('bottom-nav').classList.add('hidden'); else document.getElementById('bottom-nav').classList.remove('hidden'); },
+                navTo: function(id, el) { 
+                    if(el){ document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); el.classList.add('active'); } 
+                    app.profile.update(); 
+                    this.showScreen('screen-'+id); 
+                    
+                    if(id === 'dashboard') {
+                        document.getElementById('map-selector-view').classList.remove('hidden');
+                        document.getElementById('world-measurement').classList.add('hidden');
+                        document.getElementById('world-sci').classList.add('hidden');
+                        document.getElementById('practice-quiz-panel').classList.remove('hidden');
+                    }
+                },
+                show: function(id) { document.getElementById(id).classList.remove('hidden'); },
+                hide: function(id) { document.getElementById(id).classList.add('hidden'); },
+                openSettings: function() { this.show('settings-modal'); },
+                closeSettings: function() { this.hide('settings-modal'); },
+                
+                exitApp: function() {
+                    this.show('exit-modal');
+                },
+                confirmExit: function() {
+                    this.hide('exit-modal');
+                    this.showScreen('screen-splash');
+                },
+                
+                enterWorld: function(w) {
+                    app.audio.click();
+                    document.getElementById('map-selector-view').classList.add('hidden');
+                    document.getElementById('practice-quiz-panel').classList.add('hidden');
+                    
+                    if(w==='measurement') { 
+                        document.getElementById('world-measurement').classList.remove('hidden'); 
+                        document.getElementById('world-sci').classList.add('hidden'); 
+                    } else { 
+                        document.getElementById('world-sci').classList.remove('hidden'); 
+                        document.getElementById('world-measurement').classList.add('hidden'); 
+                    }
+                },
+                
+                backToMapSelector: function() {
+                    app.audio.click();
+                    document.getElementById('map-selector-view').classList.remove('hidden');
+                    document.getElementById('practice-quiz-panel').classList.remove('hidden');
+                    document.getElementById('world-measurement').classList.add('hidden');
+                    document.getElementById('world-sci').classList.add('hidden');
+                },
+                
+                showTraining: function(t) {
+                    if(t==='meas') { document.getElementById('tr-meas-content').classList.remove('hidden'); document.getElementById('tr-sci-content').classList.add('hidden'); document.getElementById('btn-tr-meas').className='moba-btn'; document.getElementById('btn-tr-sci').className='moba-btn btn-outline-sci'; }
+                    else { document.getElementById('tr-sci-content').classList.remove('hidden'); document.getElementById('tr-meas-content').classList.add('hidden'); document.getElementById('btn-tr-sci').className='moba-btn btn-sci'; document.getElementById('btn-tr-meas').className='moba-btn btn-outline'; }
+                },
+                
+                playDecimalAnim: function() {
+                    const box = document.getElementById('dec-anim-box');
+                    box.innerHTML = '7<span class="dec-point" id="dp" style="transform:translateX(0);">.</span>5000 <span class="text-sci" style="font-size:2rem;">× 10⁴</span>';
+                    setTimeout(()=> { document.getElementById('dp').style.transform = 'translateX(100px)'; }, 500);
+                },
+
+                getBadge: function(rankStr, size) {
+                    let c='#FFD21F', i='🛡️';
+                    if(rankStr.includes('ROOKIE')){c='#cd7f32';i='🔰';} 
+                    else if(rankStr.includes('WARRIOR')){c='#a0a0a0';i='⚔️';} 
+                    else if(rankStr.includes('ELITE')){c='#c0c0c0';i='🛡️';} 
+                    else if(rankStr.includes('MASTER')){c='#FFD21F';i='👑';} 
+                    else if(rankStr.includes('GRANDMASTER')){c='#00E5FF';i='🔥';} 
+                    else if(rankStr.includes('EPIC')){c='#8B3DFF';i='💎';} 
+                    else if(rankStr.includes('LEGEND')){c='#FF8C00';i='🔮';} 
+                    else if(rankStr.includes('MYTHIC')){c='#FF007F';i='✨';}
+                    return `<svg width="${size}" height="${size}" viewBox="0 0 100 100"><polygon points="50,5 95,28 95,72 50,95 5,72 5,28" fill="#111" stroke="${c}" stroke-width="4"/><text x="50" y="55" font-size="36" text-anchor="middle">${i}</text></svg>`;
+                },
+                
+                getStarsStr: function(rankStr) {
+                    if(rankStr.includes(' III')) return '⭐';
+                    if(rankStr.includes(' II')) return '⭐⭐';
+                    if(rankStr.includes(' I')) return '⭐⭐⭐';
+                    if(rankStr === 'MYTHIC') return '🔮';
+                    if(rankStr === 'MYTHIC HONOR') return '👑👑';
+                    if(rankStr === 'MYTHIC GLORY') return '✨✨✨';
+                    return '⭐⭐⭐';
+                }
+            },
+
+            profile: {
+                achQueue: [],
+                queueAch: function(id, title, desc, exp, gold, icon) {
+                    this.achQueue.push({id, title, desc, exp, gold, icon});
+                },
+                claimMission: function() {
+                    if(!app.state.streak.missionDone || app.state.streak.claimed) return;
+                    app.state.streak.claimed = true;
+                    app.state.p.exp += 50;
+                    app.save();
+                    app.profile.checkRank();
+                    app.profile.update();
+                    app.audio.win();
+                },
+                showNextAch: function() {
+                    if (this.achQueue.length === 0) {
+                        document.getElementById('ach-modal').classList.add('hidden');
+                        return;
+                    }
+                    const ach = this.achQueue.shift();
+                    app.state.ach[ach.id] = true;
+                    app.state.p.exp += ach.exp;
+                    app.state.p.coins += ach.gold;
+                    app.save();
+                    app.profile.update();
+                    
+                    document.getElementById('ach-icon').innerText = ach.icon;
+                    document.getElementById('ach-title').innerText = ach.title;
+                    document.getElementById('ach-desc').innerText = ach.desc;
+                    document.getElementById('ach-rew').innerText = `⭐ +${ach.exp} Battle EXP | 💎 +${ach.gold} Battle Gold`;
+                    
+                    document.getElementById('ach-modal').classList.remove('hidden');
+                    app.audio.win();
+                },
+                
+                selAvatar: function(e, el) { document.getElementById('reg-avatar').value = e; document.querySelectorAll('.avatar-opt').forEach(a=>{a.style.borderColor='transparent';a.style.background='transparent';}); el.style.borderColor='var(--gold)'; el.style.background='rgba(255,210,31,0.2)'; },
+                register: function() {
+                    const n = document.getElementById('reg-name').value;
+                    if(!n){alert("Enter Hero Name!");return;}
+                    app.state.p.name=n; app.state.p.grade=document.getElementById('reg-grade').value; app.state.p.sec=document.getElementById('reg-section').value; app.state.p.avatar=document.getElementById('reg-avatar').value;
+                    app.save(); app.ui.navTo('dashboard');
+                },
+                
+                getHeroPower: function() {
+                    const p = app.state.p;
+                    const acc = p.qTot > 0 ? (p.qCor / p.qTot) * 100 : 0;
+                    const lV = p.lordVictories || 0;
+                    return Math.floor(p.exp + (acc * 10) + (app.state.streak.days * 20) + (lV * 100));
+                },
+                
+                checkRank: function() {
+                    let rIdx = 0;
+                    for(let i=0; i<app.ranks.length; i++) if(app.state.p.exp >= app.ranks[i].req) rIdx = i;
+                    if(rIdx > app.state.p.rankIdx) {
+                        const oldRank = app.ranks[app.state.p.rankIdx].n;
+                        const newRank = app.ranks[rIdx].n;
+                        
+                        app.state.p.rankIdx = rIdx; 
+                        app.state.p.exp += 100;
+                        app.state.p.coins += 50;
+                        app.save();
+                        
+                        document.getElementById('ru-badge-container').innerHTML = app.ui.getBadge(newRank, 100);
+                        document.getElementById('ru-old-rank').innerText = oldRank;
+                        document.getElementById('ru-new-rank').innerText = newRank;
+                        document.getElementById('rankup-overlay').classList.remove('hidden');
+                        app.audio.win();
+                    }
+                },
+
+                update: function(field, val) {
+                    if(field === 'title') { app.state.p.title = val; app.save(); }
+                    if(field === 'emblem') { app.state.p.equippedEmblem = val; app.save(); }
+                    if(field === 'background') { app.state.p.bg = val; document.body.className = 'bg-theme-' + val; app.save(); }
+                    
+                    const p = app.state.p; const r = app.ranks[p.rankIdx];
+                    const starsStr = app.ui.getStarsStr(r.n);
+                    
+                    if(document.getElementById('dash-name')) document.getElementById('dash-name').innerText = p.name; 
+                    if(document.getElementById('dash-avatar')) document.getElementById('dash-avatar').innerText = p.avatar;
+                    if(document.getElementById('dash-rank')) document.getElementById('dash-rank').innerText = r.n; 
+                    if(document.getElementById('dash-stars')) document.getElementById('dash-stars').innerText = starsStr; 
+                    if(document.getElementById('dash-title')) document.getElementById('dash-title').innerText = p.title.toUpperCase();
+                    if(document.getElementById('dash-coins')) document.getElementById('dash-coins').innerText = `💎 ${p.coins} Battle Gold`;
+                    
+                    let next = r.req; if(p.rankIdx < app.ranks.length-1) next = app.ranks[p.rankIdx+1].req;
+                    if(document.getElementById('dash-exp-txt')) document.getElementById('dash-exp-txt').innerText = `${p.exp} / ${next} EXP`;
+                    const barWidth = next > r.req ? Math.min(100, ((p.exp - r.req)/(next - r.req))*100) : 100;
+                    if(document.getElementById('dash-exp-bar')) document.getElementById('dash-exp-bar').style.width = barWidth + '%';
+                    if(document.getElementById('dash-badge-svg')) document.getElementById('dash-badge-svg').innerHTML = app.ui.getBadge(r.n, 65);
+                    
+                    if(document.getElementById('prof-name')) document.getElementById('prof-name').innerText = p.name; 
+                    if(document.getElementById('prof-rank')) document.getElementById('prof-rank').innerText = r.n;
+                    if(document.getElementById('prof-stars')) document.getElementById('prof-stars').innerText = starsStr;
+                    if(document.getElementById('prof-title')) document.getElementById('prof-title').innerText = p.title.toUpperCase();
+                    if(document.getElementById('prof-emblem')) document.getElementById('prof-emblem').innerText = '🛡️ ' + p.equippedEmblem.toUpperCase();
+                    if(document.getElementById('prof-svg')) document.getElementById('prof-svg').innerHTML = app.ui.getBadge(r.n, 100);
+                    
+                    if(document.getElementById('prof-power')) document.getElementById('prof-power').innerText = this.getHeroPower().toLocaleString();
+                    if(document.getElementById('prof-streak')) document.getElementById('prof-streak').innerText = app.state.streak.days;
+                    if(document.getElementById('prof-acc')) document.getElementById('prof-acc').innerText = p.qTot>0 ? Math.round((p.qCor/p.qTot)*100)+'%' : '0%';
+                    if(document.getElementById('prof-lords')) document.getElementById('prof-lords').innerText = p.lordVictories || 0;
+                    
+                    const measMast = Math.round((app.state.prog.length + app.state.prog.mass + app.state.prog.time + app.state.prog.volume + app.state.prog.boss) / 5);
+                    const sciMast = Math.round((app.state.sciProg.power + app.state.sciProg.precision + app.state.sciProg.sciLord + app.state.sciProg.ultimate) / 4);
+                    const overallMast = Math.round((measMast + sciMast) / 2);
+                    
+                    if(document.getElementById('prof-meas-mast')) document.getElementById('prof-meas-mast').innerText = measMast + '%';
+                    if(document.getElementById('prof-sci-mast')) document.getElementById('prof-sci-mast').innerText = sciMast + '%';
+                    if(document.getElementById('prof-overall-mast')) document.getElementById('prof-overall-mast').innerText = overallMast + '%';
+                    
+                    if(document.getElementById('prof-next-rank')) document.getElementById('prof-next-rank').innerText = p.rankIdx < app.ranks.length-1 ? app.ranks[p.rankIdx+1].n : "MAX RANK";
+                    if(document.getElementById('prof-next-bar')) document.getElementById('prof-next-bar').style.width = barWidth + '%';
+                    if(document.getElementById('prof-next-req')) document.getElementById('prof-next-req').innerText = p.rankIdx < app.ranks.length-1 ? `${next - p.exp} Battle EXP Needed` : "HERO MAXED";
+                    
+                    if(document.getElementById('dash-streak-days')) {
+                        document.getElementById('dash-streak-days').innerText = app.state.streak.days;
+                        const btnClaim = document.getElementById('btn-claim-mission');
+                        if (app.state.streak.claimed) {
+                            btnClaim.innerText = 'CLAIMED ✔️';
+                            btnClaim.className = 'moba-btn btn-outline disabled';
+                        } else if (app.state.streak.missionDone) {
+                            btnClaim.innerText = 'CLAIM REWARD';
+                            btnClaim.className = 'moba-btn btn-gold';
+                            btnClaim.disabled = false;
+                        } else {
+                            btnClaim.innerText = 'INCOMPLETE';
+                            btnClaim.className = 'moba-btn disabled';
+                            btnClaim.disabled = true;
+                        }
+                    }
+
+                    const achDefs = [
+                        {id:'firstVictory', t:'FIRST VICTORY', i:'🏅'}, {id:'sharpShooter', t:'SHARP SHOOTER', i:'🎯'},
+                        {id:'comboMaster', t:'COMBO MASTER', i:'🔥'}, {id:'rulerMaster', t:'RULER MASTER', i:'📏'},
+                        {id:'scienceSage', t:'SCIENCE SAGE', i:'🔬'}, {id:'lordSlayer', t:'LORD SLAYER', i:'👑'}
+                    ];
+                    
+                    const achHtml = achDefs.map(a => {
+                        const unlocked = app.state.ach[a.id];
+                        return `<div style="background:rgba(0,0,0,0.4); padding:8px; border-radius:8px; border:1px solid ${unlocked ? 'rgba(0,230,118,0.4)' : 'rgba(255,255,255,0.1)'}; opacity: ${unlocked ? '1' : '0.4'}; display:flex; align-items:center; gap:8px;">
+                            <div style="font-size:2rem; filter: ${unlocked ? 'none' : 'grayscale(100%)'};">${a.i}</div>
+                            <div style="font-size:1.1rem; font-weight:bold; color: ${unlocked ? 'var(--success)' : 'var(--text-muted)'};">${a.t}</div>
+                        </div>`;
+                    }).join('');
+                    const achList = document.getElementById('prof-ach-list');
+                    if(achList) achList.innerHTML = achHtml;
+                    
+                    ['length','mass','time','volume','boss'].forEach(k => { 
+                        if(document.getElementById(`lbl-${k.substring(0,3)}-mast`)) document.getElementById(`lbl-${k.substring(0,3)}-mast`).innerText = `Skill Mastery: ${app.state.prog[k]}%`; 
+                        if(document.getElementById(`tr-${k.substring(0,3)}-mast`)) document.getElementById(`tr-${k.substring(0,3)}-mast`).innerText = app.state.prog[k]; 
+                    });
+                    ['power','precision','sciLord','ultimate'].forEach(k => { 
+                        if(document.getElementById(`lbl-${k.substring(0,3)}-mast`)) document.getElementById(`lbl-${k.substring(0,3)}-mast`).innerText = `Skill Mastery: ${app.state.sciProg[k]}%`; 
+                        if(document.getElementById(`tr-${k.substring(0,3)}-mast`)) document.getElementById(`tr-${k.substring(0,3)}-mast`).innerText = app.state.sciProg[k]; 
+                    });
+
+                    this.renderShop();
+                },
+                
+                renderShop: function() {
+                    const sh = document.getElementById('shop-list'); if(!sh)return;
+                    sh.innerHTML = app.shop.map(i => {
+                        const owns = i.t === 'emblem' ? app.state.p.unlockedEmblems.includes(i.id) : app.state.p.unlockedTitles.includes(i.id);
+                        return `<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); padding:16px; border-radius:12px; margin-bottom:8px;">
+                            <div style="font-size:1.4rem;"><b>${i.id}</b><br><span class="text-gold">${i.c} 💎</span><br><span class="text-muted" style="font-size:1.1rem;">${i.desc||'Hero Title'}</span></div>
+                            <button class="moba-btn ${owns?'btn-outline':'btn-gold'}" style="width:110px; min-height:45px; padding:10px; font-size:1.3rem;" onclick="app.profile.buy('${i.id}', ${i.c}, '${i.t}')" ${owns?'disabled':''}>${owns?'OWNED':'UNLOCK'}</button>
+                        </div>`;
+                    }).join('');
+                    
+                    const sel = document.getElementById('sel-title');
+                    if(sel) { sel.innerHTML = app.state.p.unlockedTitles.map(t=>`<option value="${t}">${t}</option>`).join(''); sel.value = app.state.p.title; }
+                    
+                    const selE = document.getElementById('sel-emblem');
+                    if(selE) { selE.innerHTML = app.state.p.unlockedEmblems.map(t=>`<option value="${t}">${t}</option>`).join(''); selE.value = app.state.p.equippedEmblem; }
+                },
+                
+                buy: function(id, c, t) {
+                    if(app.state.p.coins < c) { alert("Not enough Battle Gold!"); return; }
+                    app.state.p.coins -= c; 
+                    if(t === 'emblem') { app.state.p.unlockedEmblems.push(id); app.state.p.equippedEmblem = id; }
+                    else { app.state.p.unlockedTitles.push(id); app.state.p.title = id; }
+                    app.save(); app.audio.click(); this.update();
+                }
+            }
+        };
+
+        window.onload = () => { app.init(); document.addEventListener('click', ()=>app.audio.init(), {once:true}); };
+    </script>
+</body>
+</html>
